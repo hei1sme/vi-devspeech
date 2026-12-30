@@ -154,5 +154,5 @@ line: `python3 -m devspeech harm my-text.txt`.
 
 Run the tests with `pip install -e ".[dev]"` and `pytest`.
 
-Code: [MIT](LICENSE). Sentences and glossary: [CC BY 4.0](data/LICENSE.md). Built with help from an AI
-coding assistant (Claude).
+Code: [MIT](LICENSE). Sentences and glossary: [CC BY 4.0](data/LICENSE.md). Built by
+[Le Nguyen Gia Hung](https://heiisme.me) with help from an AI coding assistant (Claude).
