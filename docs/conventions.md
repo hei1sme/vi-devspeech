@@ -42,6 +42,9 @@ in too many ways.
 - **Intervals**: 95% bootstrap, 2,000 samples, resampling speakers *and* sentences. With one speaker
   they only describe the choice of sentences.
 
+"Written instead" in the reports comes from a word alignment (`written_instead()` in
+`devspeech/score.py`). It is approximate and does not change any score.
+
 Term recall checks that a term appears somewhere in the sentence, not that it is in the right place.
 
 ## Splits

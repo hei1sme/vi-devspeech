@@ -5,7 +5,7 @@ import json
 import pytest
 
 from devspeech import models
-from devspeech.cli import main
+from devspeech.cli import PAPER, main
 from devspeech.data import load_clips, load_sentences, write_jsonl, write_speaker
 
 SENTENCES = load_sentences()
@@ -86,3 +86,48 @@ def test_running_models_one_by_one_builds_one_comparison(tmp_path, monkeypatch):
     (audio / "s02" / "021.wav").touch()
     with pytest.raises(SystemExit, match="other speakers"):
         main(["run", "--audio", str(audio), "--out", str(out), "--models", "qwen3-asr-1.7b"])
+
+
+def test_report_lists_missed_terms_and_what_was_written(tmp_path):
+    make_run(tmp_path, [{"speaker": "hei", "split": "test"}])
+    main(["report", str(tmp_path)])
+    text = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert "| `commit` | missed 2 of 2, 0 after correction: `com mít` |" in text
+    assert "No clip got worse." in text
+
+
+def test_technical_report_takes_human_speech_only(tmp_path):
+    paper = tmp_path / "paper.md"
+    paper.write_text(PAPER.read_text(encoding="utf-8"), encoding="utf-8")
+    for name, synthetic in (("human", False), ("synth", True)):
+        (tmp_path / name).mkdir()
+        make_run(tmp_path / name, [{"speaker": "hei", "split": "test"}], synthetic)
+
+    original = paper.read_text(encoding="utf-8")
+    assert main(["paper", str(tmp_path / "synth"), "--paper", str(paper)]) == 1
+    assert paper.read_text(encoding="utf-8") == original
+
+    for _ in range(2):  # filling twice gives the same text
+        assert main(["paper", str(tmp_path / "human"), "--paper", str(paper)]) == 0
+    filled = paper.read_text(encoding="utf-8")
+    assert "Not measured yet" not in filled
+    assert filled.count("### Which terms go wrong") == 1
+    assert "one speaker only" in filled
+    assert "## 6. Limits" in filled
+
+
+def test_harm_table_in_the_technical_report_matches_the_saved_file(tmp_path):
+    paper = tmp_path / "paper.md"
+    original = PAPER.read_text(encoding="utf-8")
+    paper.write_text(original, encoding="utf-8")
+    assert main(["paper", "--paper", str(paper)]) == 0
+    assert paper.read_text(encoding="utf-8") == original
+
+
+def test_harm_saves_every_change(tmp_path):
+    text, out = tmp_path / "text.txt", tmp_path / "harm.json"
+    text.write_text("sửa com mít này\n\nhôm nay trời đẹp\n", encoding="utf-8")
+    assert main(["harm", str(text), "--out", str(out)]) == 0
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    assert (saved["lines"], saved["changed"]) == (2, 1)
+    assert saved["changes"] == [{"before": "com mít", "after": "commit", "rule": "glossary"}]

@@ -6,9 +6,11 @@ from devspeech.score import (
     ratio,
     score_clip,
     term_recall,
+    term_recall_change,
     wer,
     wer_change,
     word_errors,
+    written_instead,
 )
 
 
@@ -73,3 +75,18 @@ def test_metrics_on_clips():
     assert term_recall([good]).value == 1
     assert term_recall([bad]).value == 0
     assert wer_change([bad], [good]).value == pytest.approx(-1 / 3)
+
+
+def test_what_was_written_instead_of_each_term():
+    said = sentence("gộp commit rồi chạy unit test và test lại", "commit", "unit test", "test")
+    assert written_instead(said, "gộp comment rồi chạy unit test và tết lại") == [
+        "comment", "unit test", "tết"]  # fmt: skip
+    assert written_instead(sentence("tạo branch mới", "branch"), "tạo mới") == [""]
+
+
+def test_term_recall_change_is_paired():
+    said = sentence("sửa commit và branch", "commit", "branch")
+    before = [score_clip("a", said, "sửa com mít và branch", [])]
+    after = [score_clip("a", said, "sửa commit và branch", [])]
+    assert term_recall_change(before, after).value == 0.5
+    assert term_recall_change(after, before).value == -0.5

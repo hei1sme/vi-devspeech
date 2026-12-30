@@ -1,0 +1,42 @@
+{
+  "threshold": 0.85,
+  "lines": 1978,
+  "changed": 6,
+  "changes": [
+    {
+      "before": "Las",
+      "after": "class",
+      "rule": "sound"
+    },
+    {
+      "before": "Deception",
+      "after": "exception",
+      "rule": "sound"
+    },
+    {
+      "before": "Jon",
+      "after": "join",
+      "rule": "sound"
+    },
+    {
+      "before": "Las",
+      "after": "class",
+      "rule": "sound"
+    },
+    {
+      "before": "las",
+      "after": "class",
+      "rule": "sound"
+    },
+    {
+      "before": "las",
+      "after": "class",
+      "rule": "sound"
+    },
+    {
+      "before": "Ranch",
+      "after": "branch",
+      "rule": "sound"
+    }
+  ]
+}

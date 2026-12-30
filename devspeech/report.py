@@ -1,18 +1,22 @@
 """Score saved transcripts and write the comparison tables."""
 
 import json
+import re
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
-from devspeech.correct import DEFAULT_THRESHOLD, Entry, correct
+from devspeech.correct import DEFAULT_THRESHOLD, Change, Entry, correct
 from devspeech.data import Sentence, read_jsonl
 from devspeech.score import (
     ClipScore,
     Estimate,
     score_clip,
     term_recall,
+    term_recall_change,
     wer,
     wer_change,
+    written_instead,
 )
 from devspeech.text import canonical
 
@@ -26,24 +30,57 @@ def select(rows: list[dict], sentences: dict[str, Sentence], speakers: dict, spl
     ]
 
 
-def score_rows(rows, sentences, glossary: list[Entry], threshold: float | None) -> list[ClipScore]:
-    """Score transcripts as they are (threshold None) or after term correction."""
+def score_rows(rows, sentences, glossary: list[Entry]) -> list[ClipScore]:
     terms = [entry.term for entry in glossary]
-    scores = []
-    for row in rows:
-        text = row["text"]
-        if threshold is not None:
-            text, _ = correct(text, glossary, threshold)
-        scores.append(score_clip(row["speaker"], sentences[row["id"]], text, terms))
-    return scores
+    return [score_clip(r["speaker"], sentences[r["id"]], r["text"], terms) for r in rows]
+
+
+def correct_rows(rows, glossary, threshold: float) -> tuple[list[dict], list[list[Change]]]:
+    pairs = [correct(row["text"], glossary, threshold) for row in rows]
+    fixed = [{**row, "text": text} for row, (text, _) in zip(rows, pairs, strict=True)]
+    return fixed, [changes for _, changes in pairs]
 
 
 def tune_threshold(rows, sentences, glossary, grid=(0.7, 0.75, 0.8, 0.85, 0.9, 0.95)):
     """Total word errors for each threshold. The caller passes tuning rows only."""
-    return {t: sum(s.errors for s in score_rows(rows, sentences, glossary, t)) for t in grid}
+    totals = {}
+    for threshold in grid:
+        fixed, _ = correct_rows(rows, glossary, threshold)
+        totals[threshold] = sum(s.errors for s in score_rows(fixed, sentences, glossary))
+    return totals
 
 
-def summarise(raw: list[ClipScore], fixed: list[ClipScore], glossary: list[Entry]) -> dict:
+def missed_terms(rows, sentences, raw: list[ClipScore], fixed: list[ClipScore]) -> dict:
+    """For each term: times said, times missed before and after correction, what was written."""
+    spelling: dict[str, str] = {}  # "Commit" at the start of a sentence counts as "commit"
+    for sentence in sentences.values():
+        for term in sentence.terms:
+            key = term.text.lower()
+            spelling[key] = max(spelling.get(key, ""), term.text)
+    table: dict[str, dict] = {}
+    for row, before, after in zip(rows, raw, fixed, strict=True):
+        written = written_instead(sentences[row["id"]], row["text"])
+        for (term, hit, _), (_, hit_after, _), words in zip(
+            before.hits, after.hits, written, strict=True
+        ):
+            entry = table.setdefault(
+                spelling[term.text.lower()],
+                {"said": 0, "missed": 0, "missed_after": 0, "written": Counter()},
+            )
+            entry["said"] += 1
+            entry["missed"] += not hit
+            entry["missed_after"] += not hit_after
+            if not hit:
+                entry["written"][words] += 1
+    return table
+
+
+def summarise(
+    raw: list[ClipScore],
+    fixed: list[ClipScore],
+    glossary: list[Entry],
+    changes: list[list[Change]],
+) -> dict:
     listed = {tuple(canonical(entry.term)) for entry in glossary}
 
     def in_glossary(term) -> bool:
@@ -69,6 +106,8 @@ def summarise(raw: list[ClipScore], fixed: list[ClipScore], glossary: list[Entry
                 kind: term_recall(scores, keep=lambda t, kind=kind: t.kind == kind)
                 for kind in kinds
             },
+            "term_recall_one_word": term_recall(scores, keep=lambda t: " " not in t.text),
+            "term_recall_several_words": term_recall(scores, keep=lambda t: " " in t.text),
             "wer_without_terms": wer([s for s in scores if not s.has_terms]),
         }
 
@@ -78,6 +117,16 @@ def summarise(raw: list[ClipScore], fixed: list[ClipScore], glossary: list[Entry
         "corrected": block(fixed),
         "correction": {
             "wer_change": wer_change(raw, fixed),
+            "term_recall_change": term_recall_change(raw, fixed),
+            "changes": sum(map(len, changes)),
+            "clips_better": sum(a.errors < b.errors for b, a in zip(raw, fixed, strict=True)),
+            "clips_worse": sum(a.errors > b.errors for b, a in zip(raw, fixed, strict=True)),
+            "changes_in_worse_clips": [
+                {"id": b.sentence_id, "before": c.before, "after": c.after, "rule": c.rule}
+                for b, a, clip in zip(raw, fixed, changes, strict=True)
+                if a.errors > b.errors
+                for c in clip
+            ],
             "terms_fixed": sum(after and not before for before, after in pairs),
             "terms_broken": sum(before and not after for before, after in pairs),
             "clips_without_terms": len(plain_raw),
@@ -108,9 +157,12 @@ def build(run: Path, sentences, glossary, threshold: float = DEFAULT_THRESHOLD) 
         rows = select(rows, sentences, speakers, "test")
         if not rows:
             raise ValueError(f"{model['name']}: no clip belongs to the test split")
-        raw = score_rows(rows, sentences, glossary, None)
-        fixed = score_rows(rows, sentences, glossary, threshold)
-        result["models"][model["name"]] = summarise(raw, fixed, glossary)
+        fixed_rows, changes = correct_rows(rows, glossary, threshold)
+        raw = score_rows(rows, sentences, glossary)
+        fixed = score_rows(fixed_rows, sentences, glossary)
+        summary = summarise(raw, fixed, glossary, changes)
+        summary["terms"] = missed_terms(rows, sentences, raw, fixed)
+        result["models"][model["name"]] = summary
     return result, _markdown(result, meta)
 
 
@@ -129,7 +181,44 @@ def _percent(estimate: Estimate | None) -> str:
     return f"{estimate.value:.1%} [{estimate.low:.1%}, {estimate.high:.1%}]"
 
 
-def _points(estimate: Estimate) -> str:
+def _count(estimate: Estimate | None) -> str:
+    if estimate is None:
+        return "–"
+    return f"{estimate.numerator} / {estimate.denominator} ({estimate.value:.0%})"
+
+
+def _code(text: str) -> str:
+    return f"`{text}`" if text else "(nothing)"
+
+
+def _missed_rows(models: dict) -> list[list[str]]:
+    missed: Counter = Counter()
+    for m in models.values():
+        for term, entry in m["terms"].items():
+            missed[term] += entry["missed"]
+    rows = []
+    for term, total in sorted(missed.items(), key=lambda item: (-item[1], item[0].lower())):
+        if not total:
+            continue
+        row = [_code(term)]
+        for m in models.values():
+            entry = m["terms"].get(term)
+            if entry is None:
+                row.append("–")
+            elif not entry["missed"]:
+                row.append("ok")
+            else:
+                written = ", ".join(_code(words) for words in entry["written"])
+                left = entry["missed_after"]
+                after = "" if left == entry["missed"] else f", {left} after correction"
+                row.append(f"missed {entry['missed']} of {entry['said']}{after}: {written}")
+        rows.append(row)
+    return rows
+
+
+def _points(estimate: Estimate | None) -> str:
+    if estimate is None:
+        return "–"
     return f"{estimate.value * 100:+.1f} [{estimate.low * 100:+.1f}, {estimate.high * 100:+.1f}]"
 
 
@@ -159,7 +248,12 @@ def _markdown(result: dict, meta: dict) -> str:
             f"> Only {len(speakers)} speakers. Intervals over so few speakers are rough.",
             "",
         ]
-    lines += ["Test split only. 95% bootstrap intervals over speakers and sentences.", ""]
+    clips = ", ".join(f"{name} {m['clips']}" for name, m in models.items())
+    lines += [
+        f"Test split only. Clips scored: {clips}. "
+        "95% bootstrap intervals over speakers and sentences.",
+        "",
+    ]
 
     lines += ["## Models", ""]
     lines += _table(
@@ -175,7 +269,42 @@ def _markdown(result: dict, meta: dict) -> str:
             for name, m in models.items()
         ],
     )
+    lines += ["## Which terms go wrong, before correction", ""]
+    groups = [("All terms", "term_recall"), ("One word", "term_recall_one_word"),
+              ("Several words", "term_recall_several_words"),
+              ("In the glossary", "term_recall_in_glossary"),
+              ("Not in the glossary", "term_recall_not_in_glossary")]  # fmt: skip
+    kinds = sorted({kind for m in models.values() for kind in m["raw"]["term_recall_by_kind"]})
+    lines += ["Terms found / terms said.", ""]
+    lines += _table(
+        ["Group", *models],
+        [[label, *(_count(m["raw"][key]) for m in models.values())] for label, key in groups]
+        + [
+            [f"Kind: {kind}"]
+            + [_count(m["raw"]["term_recall_by_kind"].get(kind)) for m in models.values()]
+            for kind in kinds
+        ],
+    )
+    lines += [
+        "Every term that at least one model missed, most missed first, with what was written "
+        "instead (the alignment is approximate). Each term is said only a few times, so this is a "
+        "list of errors, not a ranking of difficulty.",
+        "",
+    ]
+    lines += _table(["Term", *models], _missed_rows(models))
     lines += ["## Term correction", "", f"Sound threshold {result['threshold']}.", ""]
+    lines += _table(
+        ["Model", "Term recall change (points)", "Changes made", "Clips better / worse"],
+        [
+            [
+                name,
+                _points(m["correction"]["term_recall_change"]),
+                m["correction"]["changes"],
+                f"{m['correction']['clips_better']} / {m['correction']['clips_worse']}",
+            ]
+            for name, m in models.items()
+        ],
+    )
     lines += _table(
         ["Model", "Term recall after", "In glossary: before → after", "WER change (points)",
          "Terms fixed / broken", "No-term clips made worse"],
@@ -193,6 +322,16 @@ def _markdown(result: dict, meta: dict) -> str:
             for name, m in models.items()
         ],
     )  # fmt: skip
+    harmful = [
+        [name, c["id"], _code(c["before"]), _code(c["after"]), c["rule"]]
+        for name, m in models.items()
+        for c in m["correction"]["changes_in_worse_clips"]
+    ]
+    if harmful:
+        lines += ["Changes in clips that got worse:", ""]
+        lines += _table(["Model", "Sentence", "Before", "After", "Rule"], harmful)
+    else:
+        lines += ["No clip got worse.", ""]
     lines += ["## By speaker, before correction", ""]
     lines += _table(
         ["Model", "Speaker", "WER", "Term recall"],
@@ -221,3 +360,37 @@ def _markdown(result: dict, meta: dict) -> str:
         ],
     )  # fmt: skip
     return "\n".join(lines).rstrip() + "\n"
+
+
+def harm_markdown(harm: dict) -> str:
+    """The harm check on ordinary text, from the file that `devspeech harm --out` saved."""
+    kinds = Counter((c["before"], c["after"], c["rule"]) for c in harm["changes"])
+    lines = [
+        f"At sound threshold {harm['threshold']}, the correction changed "
+        f"**{harm['changed']} of {harm['lines']:,}** ordinary sentences. Every change:",
+        "",
+    ]
+    return "\n".join(
+        lines
+        + _table(
+            ["Before", "After", "Rule", "Times"],
+            [[_code(b), _code(a), rule, n] for (b, a, rule), n in sorted(kinds.items())],
+        )
+    ).rstrip()
+
+
+def fill(paper: str, block: str, text: str) -> str:
+    """Replace the text between <!-- block:start --> and <!-- block:end -->."""
+    start, end = f"<!-- {block}:start -->", f"<!-- {block}:end -->"
+    if paper.count(start) != 1 or paper.count(end) != 1:
+        raise ValueError(f"the paper needs exactly one {start} and one {end}")
+    head, rest = paper.split(start)
+    return f"{head}{start}\n\n{text.strip()}\n\n{end}{rest.split(end)[1]}"
+
+
+def paper_results(result: dict, markdown: str) -> str:
+    """The report as sections of the technical report. Synthetic speech is never a result."""
+    if result["synthetic"]:
+        raise ValueError("this run is synthetic speech; the technical report takes human speech")
+    body = markdown.split("\n", 1)[1]  # drop the title
+    return re.sub(r"^## ", "### ", body, flags=re.MULTILINE)

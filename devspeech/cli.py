@@ -1,4 +1,4 @@
-"""Command line: devspeech <check|record|run|tune|report|correct|harm>."""
+"""Command line: devspeech <check|record|run|tune|report|correct|harm|paper>."""
 
 import argparse
 import json
@@ -10,6 +10,9 @@ from pathlib import Path
 from devspeech import report
 from devspeech.correct import DEFAULT_THRESHOLD, correct, load_glossary
 from devspeech.data import GLOSSARY, ROOT, load_clips, load_sentences, read_jsonl
+
+PAPER = ROOT / "docs" / "technical-report.md"
+HARM = ROOT / "examples" / "harm-fleurs.json"
 
 
 def check(args) -> None:
@@ -104,13 +107,32 @@ def harm(args) -> None:
     """Run the correction on ordinary Vietnamese text and show every change it makes."""
     glossary = load_glossary(args.glossary)
     lines = [line for line in args.text.read_text(encoding="utf-8").splitlines() if line.strip()]
-    changed = 0
+    changed, every = 0, []
     for line in lines:
         _, changes = correct(line, glossary, args.threshold)
         changed += bool(changes)
+        every += [{"before": c.before, "after": c.after, "rule": c.rule} for c in changes]
         for change in changes:
             print(f"{change.before!r} -> {change.after!r} ({change.rule})")
     print(f"{changed} of {len(lines)} lines changed")
+    if args.out:
+        saved = {"threshold": args.threshold, "lines": len(lines), "changed": changed}
+        text = json.dumps({**saved, "changes": every}, ensure_ascii=False, indent=2)
+        args.out.write_text(text + "\n", encoding="utf-8")
+
+
+def paper(args) -> None:
+    """Fill the tables of the technical report from saved files. The prose is written by hand."""
+    text = args.paper.read_text(encoding="utf-8")
+    harm = json.loads(args.harm.read_text(encoding="utf-8"))
+    text = report.fill(text, "harm", report.harm_markdown(harm))
+    if args.run:
+        result, tables = report.build(
+            args.run, load_sentences(), load_glossary(args.glossary), harm["threshold"]
+        )
+        text = report.fill(text, "results", report.paper_results(result, tables))
+    args.paper.write_text(text, encoding="utf-8")
+    print(f"Filled {args.paper}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -150,6 +172,12 @@ def main(argv: list[str] | None = None) -> int:
 
     command = add("harm", harm, "test correction on plain text", glossary=True, threshold=True)
     command.add_argument("text", type=Path)
+    command.add_argument("--out", type=Path, help="also save the changes as JSON")
+
+    command = add("paper", paper, "fill the technical report from saved results", glossary=True)
+    command.add_argument("run", type=Path, nargs="?", help="a run on human speech")
+    command.add_argument("--harm", type=Path, default=HARM)
+    command.add_argument("--paper", type=Path, default=PAPER)
 
     args = parser.parse_args(argv)
     try:

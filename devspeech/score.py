@@ -3,6 +3,7 @@
 import random
 from collections import Counter
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 
 from devspeech.data import Sentence, Term
 from devspeech.text import canonical
@@ -41,6 +42,29 @@ def count_terms(tokens: list[str], terms: set[tuple[str, ...]], *, ignore_spaces
             if match and not any(used[start:end]):
                 used[start:end] = [True] * (end - start)
                 found[term] += 1
+    return found
+
+
+def written_instead(sentence: Sentence, hypothesis: str) -> list[str]:
+    """For each marked term, the words the model wrote in its place (an approximate alignment)."""
+    reference, output = canonical(sentence.text), canonical(hypothesis)
+    blocks = SequenceMatcher(None, reference, output, autojunk=False).get_opcodes()
+    found, start = [], 0
+    for term in sentence.terms:
+        key = canonical(term.text)
+        while reference[start : start + len(key)] != key:  # terms are in sentence order
+            start += 1
+        end = start + len(key)
+        words = []
+        for _, i1, i2, j1, j2 in blocks:
+            if max(i1, start) >= min(i2, end):
+                continue
+            if i2 - i1 == j2 - j1:  # same length: word for word
+                words += output[j1 + max(start, i1) - i1 : j1 + min(end, i2) - i1]
+            else:
+                words += output[j1:j2]
+        found.append(" ".join(words))
+        start = end
     return found
 
 
@@ -150,6 +174,22 @@ def wer_change(before: list[ClipScore], after: list[ClipScore], **options) -> Es
     """WER after minus WER before on the same clips. Below zero means fewer errors."""
     cells = [
         (b.speaker, b.sentence_id, a.errors - b.errors, b.words)
+        for b, a in zip(before, after, strict=True)
+    ]
+    return ratio(cells, **options)
+
+
+def term_recall_change(
+    before: list[ClipScore], after: list[ClipScore], **options
+) -> Estimate | None:
+    """Term recall after minus term recall before on the same clips."""
+    cells = [
+        (
+            b.speaker,
+            b.sentence_id,
+            sum(hit for _, hit, _ in a.hits) - sum(hit for _, hit, _ in b.hits),
+            len(b.hits),
+        )
         for b, a in zip(before, after, strict=True)
     ]
     return ratio(cells, **options)

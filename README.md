@@ -7,7 +7,15 @@ Developers in Vietnam often dictate to coding agents in Vietnamese mixed with En
 Speech recognition tends to break exactly the English words, and those are the words the agent needs.
 Overall word error rate hides this, because most of the sentence is still right.
 
-This repository measures the problem. It contains:
+The research question:
+
+> **Which English terms do local speech models get wrong inside Vietnamese speech, and does correcting
+> them with your own glossary help without harming other text?**
+
+The answer will be in the [technical report](docs/technical-report.md). Its method and decision rules were
+written before any human recording; its results are still open.
+
+This repository contains:
 
 - **a test set**: 100 written requests with every English term marked, and rules for numbers, file
   names and commands;
@@ -27,6 +35,7 @@ It is not a dictation app. It is meant to be useful to people who build one.
 | Recording page, scoring, model runner, correction, tests | Working |
 | Synthetic speech, to test the pipeline | Done, see [docs/synthetic-run.md](docs/synthetic-run.md). Not a benchmark result |
 | Recordings of a person | Not started |
+| [Technical report](docs/technical-report.md) | Question, method and harm check on ordinary text are in. Results on speech wait for recordings |
 | Volunteers | Blocked until the [consent form](docs/consent-vi.md) and [legal questions](docs/legal-notes.md) are reviewed |
 
 ## Quick start
@@ -70,6 +79,9 @@ python3 -m venv .venv
 .venv/bin/python -m devspeech run --out results/first
 .venv/bin/python -m devspeech report results/first
 ```
+
+`python3 -m devspeech paper results/first` puts the same tables into the technical report. It refuses
+synthetic speech.
 
 On Debian or Ubuntu, `python3 -m venv` may first need `sudo apt install python3-venv`.
 
@@ -116,6 +128,7 @@ line: `python3 -m devspeech harm my-text.txt`.
 ## More
 
 - [What already exists, and what is missing](docs/related-work.md)
+- [Technical report](docs/technical-report.md)
 - [Conventions for text, scoring and splits](docs/conventions.md)
 - [Consent form, draft, in Vietnamese](docs/consent-vi.md) and [legal notes](docs/legal-notes.md)
 
