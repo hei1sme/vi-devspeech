@@ -2,6 +2,7 @@
 
 import gc
 import hashlib
+import os
 import platform
 import time
 from dataclasses import asdict, dataclass
@@ -85,6 +86,9 @@ def _load(spec: ModelSpec, device: str):
     import torch
     from transformers import AutoProcessor
 
+    # For .bin weights, transformers otherwise asks a public web service to convert the model and
+    # downloads the result in the background: extra traffic, and unpinned files.
+    os.environ["DISABLE_SAFETENSORS_CONVERSION"] = "1"
     if spec.weights_sha256:
         _check_weights(spec)
     dtype = torch.float16 if device == "cuda" else torch.float32
@@ -161,6 +165,7 @@ def run_model(spec: ModelSpec, clips: list[Clip], out: Path) -> dict:
         "compute_seconds": round(sum(latencies), 1),
         "times_real_time": round(audio_seconds / sum(latencies), 1),
         "median_latency_ms": round(sorted(latencies)[len(latencies) // 2] * 1000),
+        "cpu_load": round(os.getloadavg()[0] / os.cpu_count(), 2),  # above 1: the PC was busy
         "torch": torch.__version__,
         "transformers": transformers.__version__,
     }

@@ -1,7 +1,8 @@
 """Make synthetic speech for testing the pipeline. It is never a benchmark result.
 
-Uses VieNeu-TTS v3 Turbo (Apache-2.0) with its built-in voices, on the CPU. It needs its own
-environment, because its dependencies are separate from the speech recognition ones:
+Uses VieNeu-TTS v3 Nano (Apache-2.0) with its built-in voices, on the CPU. It is small and quick,
+but its authors describe its English as weak, so scores on this audio say little about the models.
+It gets its own environment, to keep its dependencies apart from the speech recognition ones:
 
     python3 -m venv .venv-tts
     .venv-tts/bin/pip install vieneu==3.9.2
@@ -39,19 +40,21 @@ def main() -> None:
 
     from vieneu import Vieneu
 
-    tts = Vieneu()
+    tts = Vieneu(mode="v3nano", threads=4)
     names = [voice_id for _, voice_id in tts.list_preset_voices()]
     sentences = load_sentences().values()
     for split, count in VOICES.items():
         chosen, names = names[:count], names[count:]
         for number, voice in enumerate(chosen, start=1):
             folder = args.out / f"synth-{split}-{number}"
-            write_speaker(folder, kind="synthetic", split=split, voice=voice, tts="vieneu 3.9.2")
+            write_speaker(
+                folder, kind="synthetic", split=split, voice=voice, tts="VieNeu-TTS v3 Nano"
+            )
             for sentence in [s for s in sentences if s.set == split][: args.limit]:
                 path = folder / f"{sentence.id}.wav"
                 if not path.exists():
-                    samples = np.asarray(tts.infer(sentence.say, voice=voice), dtype="float32")
-                    save_wav(path, samples.reshape(-1), tts.sample_rate)
+                    samples = tts.infer(sentence.say, voice=voice, steps=8, sway=-1)
+                    save_wav(path, np.asarray(samples).reshape(-1), tts.sample_rate)
             print(folder, flush=True)
 
 

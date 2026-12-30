@@ -70,6 +70,8 @@ python3 -m venv .venv
 .venv/bin/python -m devspeech report results/first
 ```
 
+On Debian or Ubuntu, `python3 -m venv` may first need `sudo apt install python3-venv`.
+
 To run the whole pipeline without recording anything, make synthetic speech first with
 [scripts/synth.py](scripts/synth.py), then add `--audio synthetic`.
 
