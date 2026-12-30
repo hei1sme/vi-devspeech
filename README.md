@@ -12,10 +12,26 @@ The research question:
 > **Which English terms do local speech models get wrong inside Vietnamese speech, and does correcting
 > them with your own glossary help without harming other text?**
 
-The answer will be in the [technical report](docs/technical-report.md). Its method and decision rules were
+## First answer, from one speaker
+
+80 test sentences with 121 English terms, read by the author:
+
+| Model | English terms found | After correction | Word error rate |
+|---|---|---|---|
+| Qwen3-ASR-1.7B | 39.7% | 44.6% | 18.0% |
+| Whisper large-v3-turbo | 38.8% | 40.5% | 70.8% (20.4% without one endless repetition) |
+| PhoWhisper-medium | 12.4% | 14.9% | 28.4% |
+
+- Every model missed 57 of the 121 terms, including `commit`, `bug` and `pull request`.
+- Correction helped Qwen, with weak evidence. For the other two, a benefit is not shown.
+- Correction is not harmless: in two models `cơm mít` (rice, jackfruit) became `commit`. Show it as a
+  suggestion, do not apply it silently.
+
+**This describes one voice reading from a script, not Vietnamese developers in general.** Intervals, every
+missed term and the limits are in the [technical report](docs/technical-report.md). Its decision rules were
 written before any human recording.
 
-This repository contains:
+## What is here
 
 - **a test set**: 100 written requests with every English term marked, and rules for numbers, file
   names and commands;
@@ -27,8 +43,7 @@ It is not a dictation app. It is meant to be useful to people who build one.
 
 ## Status
 
-**Version 0.1. First results, on one speaker (the author), are in the
-[technical report](docs/technical-report.md). They are preliminary.**
+**Version 0.1.** The results are preliminary.
 
 | Part | State |
 |---|---|
@@ -44,6 +59,8 @@ It is not a dictation app. It is meant to be useful to people who build one.
 Python 3.11 or newer. Checking, recording, scoring and correcting need **no packages at all**:
 
 ```bash
+git clone https://github.com/hei1sme/vi-devspeech.git
+cd vi-devspeech
 python3 -m devspeech check
 ```
 

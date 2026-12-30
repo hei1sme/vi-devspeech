@@ -17,6 +17,9 @@ dependencies = []  # recording, scoring and correction use only the standard lib
 asr = ["torch>=2.6", "transformers>=5.13", "soxr>=0.5", "numpy", "accelerate"]
 dev = ["pytest>=8", "ruff"]
 
+[project.urls]
+Repository = "https://github.com/hei1sme/vi-devspeech"
+
 [project.scripts]
 devspeech = "devspeech.cli:main"
 

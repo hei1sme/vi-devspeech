@@ -34,7 +34,7 @@ a correction for multiple comparisons, so one model just above zero is weak evid
   terms are missing from it on purpose.
 - **Ordinary text for the harm check:** the 1,978 distinct Vietnamese transcripts of
   [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0, revision `70bb2e8`).
-- **Speakers:** the first will be the author. Section 4 names the speakers it covers.
+- **Speakers:** one so far, the author, with the code `hei`.
 
 Rules for spelling, numbers and splits are in [conventions.md](conventions.md).
 
@@ -352,8 +352,8 @@ models left the comma out.
 
 ## 6. Limits
 
-- **One speaker first.** The results will describe one voice, one microphone and one room. The intervals
-  will cover the choice of sentences, not other people.
+- **One speaker.** The results describe one voice, one microphone and one room. The intervals
+  cover the choice of sentences, not other people.
 - **Read speech.** Real dictation has pauses and restarts, so it is probably harder.
 - **Small test.** Only 19 sentences have no English term. Even where a model shows no harm on them, the true
   rate could be up to about 15% (95% confidence).
