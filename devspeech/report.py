@@ -285,9 +285,10 @@ def _markdown(result: dict, meta: dict) -> str:
     for name, m in models.items():
         if m["runaway"]:
             clips = ", ".join(f"{r['id']} ({r['errors']} errors)" for r in m["runaway"])
+            without = _percent(m["wer_without_runaway"])
             lines += [
                 f"**{name} ran away** on sentence {clips}: the output is more than twice "
-                f"as long as what was said. Without it, WER is {_percent(m['wer_without_runaway'])}.",
+                f"as long as what was said. Without it, WER is {without}.",
                 "",
             ]
     lines += ["## Which terms go wrong, before correction", ""]
