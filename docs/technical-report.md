@@ -299,8 +299,8 @@ These were not planned, so they only help to read the main numbers and do not re
 
 ## 5. Failures and answer
 
-*Draft of 2026-12-30, written with an AI assistant (Claude) from the tables above. The possible causes come
-from the author. All of it describes one speaker.*
+*Drafted with an AI assistant (Claude) from the tables above and approved by the author on 2026-12-30. The
+possible causes come from the author. All of it describes one speaker.*
 
 ### Answer
 

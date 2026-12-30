@@ -36,7 +36,7 @@ It is not a dictation app. It is meant to be useful to people who build one.
 | Recording page, scoring, model runner, correction, tests | Working |
 | Synthetic speech, to test the pipeline | Done, see [docs/synthetic-run.md](docs/synthetic-run.md). Not a benchmark result |
 | Recordings | One speaker, 80 test sentences. The audio is private and not in this repository |
-| [Technical report](docs/technical-report.md) | First version complete. The discussion is a draft that the author has not reviewed yet |
+| [Technical report](docs/technical-report.md) | First version complete, one speaker |
 | Volunteers | Blocked until the [consent form](docs/consent-vi.md) and [legal questions](docs/legal-notes.md) are reviewed |
 
 ## Quick start
