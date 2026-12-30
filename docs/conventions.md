@@ -60,4 +60,5 @@ in the benchmark. Reports show recall for listed and unlisted terms separately.
 The glossary refuses a one-syllable form that could be a Vietnamese word (`tết` for `test`),
 because replacing it everywhere would damage normal sentences.
 
-The sound threshold was chosen on the synthetic tuning voice only; see `docs/synthetic-run.md`.
+The sound threshold was set in advance, then checked on the synthetic tuning voice and on ordinary
+Vietnamese text, never on test clips. The numbers are in [synthetic-run.md](synthetic-run.md).

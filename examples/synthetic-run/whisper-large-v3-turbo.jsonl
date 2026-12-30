@@ -1,0 +1,60 @@
+{"speaker": "synth-test-1", "id": "021", "text": "Gợp 3 commit cuối thành 1, rồi viết lại nội dung cho rõ."}
+{"speaker": "synth-test-1", "id": "025", "text": "Dùng Gistash, cất tạm mấy thay đổi này đi, rồi pull code mới về."}
+{"speaker": "synth-test-1", "id": "029", "text": "Cang thanh toán bị lỗi 500, kiểm tra 3 Ken giúp mình."}
+{"speaker": "synth-test-1", "id": "033", "text": "Đọc stretch này và giải thích nguyên nhân gốc cho mình."}
+{"speaker": "synth-test-1", "id": "037", "text": "Tiếp Integration Test cho luồng đăng ký tài khoản."}
+{"speaker": "synth-test-1", "id": "041", "text": "Cái test này lúc qua lúc không, tìm lý do nó bị flaky."}
+{"speaker": "synth-test-1", "id": "045", "text": "Tiết tài liệu cho từng endpoint bằng OpenAPA."}
+{"speaker": "synth-test-1", "id": "049", "text": "Chuyển file này từ java.vasccript sang typescript."}
+{"speaker": "synth-test-1", "id": "053", "text": "Tết này nên nằm ở component cha. Đừng truyền cross qua nhiều lớp."}
+{"speaker": "synth-test-1", "id": "057", "text": "Thêm index cho cột email để câu query chạy nhanh hơn."}
+{"speaker": "synth-test-1", "id": "061", "text": "sau lưu dữ liệu trước khi chạy Migration trên Production."}
+{"speaker": "synth-test-1", "id": "065", "text": "Pip-light bị đỏ ở bước link, xem lỗi gì rồi sửa."}
+{"speaker": "synth-test-1", "id": "069", "text": "Thêm GitHub Actions để tự chạy test mỗi khi có người push."}
+{"speaker": "synth-test-1", "id": "073", "text": "tính embedding cho từng đoạn văn rồi lưu vào vector database."}
+{"speaker": "synth-test-1", "id": "077", "text": "Refactor hàm này cho dễ đọc, đừng đổi kết quả của nó."}
+{"speaker": "synth-test-1", "id": "081", "text": "Tân trang gồ lên bảng 5 và đọc kỹ trên blog trước."}
+{"speaker": "synth-test-1", "id": "085", "text": "Ông Đốc công dặn, thợ nghỉ tay lúc 11 giờ."}
+{"speaker": "synth-test-1", "id": "089", "text": "Bất kể thế nào cũng phải làm xong, xong phần này trước 5 giờ."}
+{"speaker": "synth-test-1", "id": "093", "text": "Trở lại câu chữ cho tự nhiên hơn Đừng dài dòng quá"}
+{"speaker": "synth-test-1", "id": "097", "text": "Co sánh hai cách làm này, rồi chọn cách đơn giản hơn."}
+{"speaker": "synth-test-2", "id": "021", "text": "Gộp 3 commit, cúi thành 1 rồi viết lại nội dung cho rõ."}
+{"speaker": "synth-test-2", "id": "025", "text": "Dùng GitStats cất tạm mấy thay đổi này đi đi rồi pull code mới về."}
+{"speaker": "synth-test-2", "id": "029", "text": "Trang thanh toán bị lỗi 500, kiểm tra backhand giúp mình."}
+{"speaker": "synth-test-2", "id": "033", "text": "Đọc Stacktrace này và giải thích nguyên nhân gốc gốc cho mình."}
+{"speaker": "synth-test-2", "id": "037", "text": "Viết Integration Test cho luồng đăng ký tài khoản."}
+{"speaker": "synth-test-2", "id": "041", "text": "Cái test này lúc qua lúc không, tìm lý do nó bị flaky."}
+{"speaker": "synth-test-2", "id": "045", "text": "Viết tài liệu cho từng endpoint bằng Open API."}
+{"speaker": "synth-test-2", "id": "049", "text": "Chuyển file này từ JavaScript sang Type TypeScript"}
+{"speaker": "synth-test-2", "id": "053", "text": "State này nên nằm ở component cha cha, đừng chuyển prost qua nhiều lớp."}
+{"speaker": "synth-test-2", "id": "057", "text": "Thêm index cho cột email để câu query chạy nhanh hơn"}
+{"speaker": "synth-test-2", "id": "061", "text": "Sau lưu dữ liệu trước khi chạy Migration trên Production"}
+{"speaker": "synth-test-2", "id": "065", "text": "Pipeline bị đỏ ở bước link, xem lỗi gì rồi sửa."}
+{"speaker": "synth-test-2", "id": "069", "text": "thêm GitHub Actions, để tự chạy test mỗi khi có người push"}
+{"speaker": "synth-test-2", "id": "073", "text": "Tính embedding cho từng đoạn văn rồi lưu vào vector database."}
+{"speaker": "synth-test-2", "id": "077", "text": "Refactor hàm này cho dễ đọc, đừng đổi kết quả của nó"}
+{"speaker": "synth-test-2", "id": "081", "text": "Nâng Giang Go lên bản 5 và đọc kỹ trên blog trước."}
+{"speaker": "synth-test-2", "id": "085", "text": "Ông Đốc công dặn thợ nghỉ tay lúc 11 giờ."}
+{"speaker": "synth-test-2", "id": "089", "text": "Bất kể thế nào cũng phải làm xong phần này trước 5 giờ."}
+{"speaker": "synth-test-2", "id": "093", "text": "Sửa lại câu chữ cho tự nhiên hơn, đừng dài dòng quá"}
+{"speaker": "synth-test-2", "id": "097", "text": "So sánh hai cách làm này rồi chọn cách đơn giản hơn."}
+{"speaker": "synth-tune-1", "id": "001", "text": "Tạo giúp mình một brand mới từ mainman rồi chuyển sang đó."}
+{"speaker": "synth-tune-1", "id": "002", "text": "Đọc log mới nhất rồi cho mình biết vì sao server bị crash."}
+{"speaker": "synth-tune-1", "id": "003", "text": "Tiết thêm Unit Test cho hàn tính tổng tiền."}
+{"speaker": "synth-tune-1", "id": "004", "text": "Thêm một endpoint trả về danh sách người dùng dạng JSON."}
+{"speaker": "synth-tune-1", "id": "005", "text": "Tăng giữa cái button này và đổi màu nền sang xanh đậm."}
+{"speaker": "synth-tune-1", "id": "006", "text": "Chạy Docker Compose up rồi kiểm tra xem container nào chưa lên."}
+{"speaker": "synth-tune-1", "id": "007", "text": "Cập nhật RADM e-my cho khớp với cách cài đặt mới."}
+{"speaker": "synth-tune-1", "id": "008", "text": "Viết câu query lấy 10 đơn hàng mới nhất trong database."}
+{"speaker": "synth-tune-1", "id": "009", "text": "Xem lại pull request này và chỉ ra chỗ nào dễ gây lỗi."}
+{"speaker": "synth-tune-1", "id": "010", "text": "Giảm bắt sai xuống 8 vì GPU hết bộ nhớ."}
+{"speaker": "synth-tune-1", "id": "011", "text": "Omid phần sửa lỗi trước, phần giao diện để sau."}
+{"speaker": "synth-tune-1", "id": "012", "text": "Tách phần này thành một component riêng cho dễ dùng lại."}
+{"speaker": "synth-tune-1", "id": "013", "text": "Đừng bắt hết exception rồi bỏ qua, phải ghi ra lock cho mình."}
+{"speaker": "synth-tune-1", "id": "014", "text": "Thêm tên biến vào file .example, đừng ghi giá trị thật."}
+{"speaker": "synth-tune-1", "id": "015", "text": "Chạy lại Pytis và chỉ báo cho mình những test bị hỏng."}
+{"speaker": "synth-tune-1", "id": "016", "text": "Đọc kỹ yêu cầu trước khi làm, chỗ nào chưa rõ thì hỏi lại mình."}
+{"speaker": "synth-tune-1", "id": "017", "text": "Tết này cả nhà về quê nên mình nghỉ làm vài hôm."}
+{"speaker": "synth-tune-1", "id": "018", "text": "Bạn giải thích lại đoạn này bằng lời đơn giản hơn được không?"}
+{"speaker": "synth-tune-1", "id": "019", "text": "Con rết bò qua bàn làm mình giật cả mình."}
+{"speaker": "synth-tune-1", "id": "020", "text": "Phần này để Mai làm tiếp, hôm nay dừng ở đây."}

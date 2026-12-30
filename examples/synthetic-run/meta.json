@@ -1,0 +1,79 @@
+{
+  "synthetic": true,
+  "speakers": [
+    {
+      "speaker": "synth-test-1",
+      "kind": "synthetic",
+      "split": "test"
+    },
+    {
+      "speaker": "synth-test-2",
+      "kind": "synthetic",
+      "split": "test"
+    },
+    {
+      "speaker": "synth-tune-1",
+      "kind": "synthetic",
+      "split": "tune"
+    }
+  ],
+  "models": [
+    {
+      "name": "whisper-large-v3-turbo",
+      "repo": "openai/whisper-large-v3-turbo",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "family": "whisper",
+      "licence": "MIT",
+      "weights_sha256": "",
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "peak_vram_gb": 1.84,
+      "load_seconds": 9.2,
+      "audio_seconds": 248.9,
+      "compute_seconds": 17.7,
+      "times_real_time": 14.1,
+      "median_latency_ms": 248,
+      "cpu_load": 0.14,
+      "gpu_clock": 0.63,
+      "torch": "2.16.0+cu132",
+      "transformers": "5.27.1"
+    },
+    {
+      "name": "phowhisper-medium",
+      "repo": "huuquyet/PhoWhisper-medium",
+      "revision": "59a7b55b21321923b1131618fccf6c3a2cb6fbd2",
+      "family": "whisper",
+      "licence": "BSD-3-Clause",
+      "weights_sha256": "699b8650035692ceb72db1d24c2879654e1cf9fa2d422a3bb14ac990b5141c59",
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "peak_vram_gb": 1.74,
+      "load_seconds": 10.0,
+      "audio_seconds": 248.9,
+      "compute_seconds": 32.4,
+      "times_real_time": 7.7,
+      "median_latency_ms": 539,
+      "cpu_load": 0.13,
+      "gpu_clock": 0.83,
+      "torch": "2.16.0+cu132",
+      "transformers": "5.27.1"
+    },
+    {
+      "name": "qwen3-asr-1.7b",
+      "repo": "Qwen/Qwen3-ASR-1.7B-hf",
+      "revision": "bcd2b5b7f32b480ab5790554cfa8347f246a14f3",
+      "family": "qwen3",
+      "licence": "Apache-2.0",
+      "weights_sha256": "",
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "peak_vram_gb": 4.23,
+      "load_seconds": 9.1,
+      "audio_seconds": 248.9,
+      "compute_seconds": 53.4,
+      "times_real_time": 4.7,
+      "median_latency_ms": 708,
+      "cpu_load": 0.14,
+      "gpu_clock": 0.83,
+      "torch": "2.16.0+cu132",
+      "transformers": "5.27.1"
+    }
+  ]
+}
