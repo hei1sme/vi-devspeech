@@ -1,0 +1,101 @@
+id	set	topic	text	say
+001	tune	git	Tạo giúp mình một [branch] mới từ [main] rồi chuyển sang đó.	
+002	tune	bug	Đọc [log] mới nhất rồi cho mình biết vì sao [server] bị [crash].	
+003	tune	test	Viết thêm [unit test] cho hàm tính tổng tiền.	
+004	tune	api	Thêm một [endpoint] trả về danh sách người dùng dạng [JSON].	
+005	tune	frontend	Căn giữa cái [button] này và đổi màu nền sang xanh đậm.	
+006	tune	devops	Chạy [docker compose up|command] rồi kiểm tra xem [container] nào chưa lên.	
+007	tune	docs	Cập nhật [README.md|file] cho khớp với cách cài đặt mới.	Cập nhật README chấm md cho khớp với cách cài đặt mới.
+008	tune	data	Viết câu [query] lấy 10 đơn hàng mới nhất trong [database].	
+009	tune	review	Xem lại [pull request] này và chỉ ra chỗ nào dễ gây lỗi.	
+010	tune	ai	Giảm [batch size] xuống 8 vì [GPU] hết bộ nhớ.	
+011	tune	git	[Commit] phần sửa lỗi trước, phần giao diện để sau.	
+012	tune	frontend	Tách phần này thành một [component] riêng cho dễ dùng lại.	
+013	tune	bug	Đừng bắt hết [exception] rồi bỏ qua, phải ghi ra [log] cho mình.	
+014	tune	devops	Thêm tên biến vào [file] [.env.example|file], đừng ghi giá trị thật.	Thêm tên biến vào file chấm env chấm example, đừng ghi giá trị thật.
+015	tune	test	Chạy lại [pytest] và chỉ báo cho mình những [test] bị hỏng.	
+016	tune	vi_only	Đọc kỹ yêu cầu trước khi làm, chỗ nào chưa rõ thì hỏi lại mình.	
+017	tune	vi_only	Tết này cả nhà về quê nên mình nghỉ làm vài hôm.	
+018	tune	vi_only	Bạn giải thích lại đoạn này bằng lời đơn giản hơn được không?	
+019	tune	vi_only	Con rết bò qua bàn làm mình giật cả mình.	
+020	tune	vi_only	Phần này để mai làm tiếp, hôm nay dừng ở đây.	
+021	test	git	Gộp 3 [commit] cuối thành một rồi viết lại nội dung cho rõ.	
+022	test	git	Có [conflict] ở [file] [package.json|file], giữ lại phiên bản của nhánh [main].	Có conflict ở file package chấm json, giữ lại phiên bản của nhánh main.
+023	test	git	[Rebase] nhánh này lên [main] nhưng đừng [push] vội.	
+024	test	git	Tạo [pull request] với tiêu đề ngắn gọn và mô tả những gì đã đổi.	
+025	test	git	Dùng [git stash|command] cất tạm mấy thay đổi này đi rồi [pull] [code] mới về.	
+026	test	git	Thêm thư mục [node_modules|file] vào [.gitignore|file] giúp mình.	Thêm thư mục node modules vào chấm gitignore giúp mình.
+027	test	git	Tìm xem [commit] nào làm hỏng trang đăng nhập.	
+028	test	git	[Clone] cái [repo] này về rồi đọc qua cấu trúc thư mục.	
+029	test	bug	Trang thanh toán bị lỗi 500, kiểm tra [backend] giúp mình.	
+030	test	bug	[Debug] giúp mình chỗ này, biến [user] đang bị [null].	
+031	test	bug	Ứng dụng bị [memory leak], tìm xem chỗ nào không giải phóng bộ nhớ.	
+032	test	bug	Nó báo [timeout] sau 30 giây, thử tăng lên 60 giây xem sao.	
+033	test	bug	Đọc [stack trace] này và giải thích nguyên nhân gốc cho mình.	
+034	test	bug	Sửa lỗi [CORS] khi gọi từ [localhost] cổng 3000.	
+035	test	bug	Hàm này chạy [async] nhưng quên [await] nên kết quả trả về bị sai.	
+036	test	bug	Đừng sửa [test] cho qua, hãy sửa đúng chỗ [bug].	
+037	test	test	Viết [integration test] cho luồng đăng ký tài khoản.	
+038	test	test	Dùng [mock] thay cho dịch vụ gửi [email] khi chạy [test].	
+039	test	test	Kiểm tra [coverage] hiện tại là bao nhiêu phần trăm.	
+040	test	test	Thêm vài [edge case] như chuỗi rỗng và số âm.	
+041	test	test	Cái [test] này lúc qua lúc không, tìm lý do nó bị [flaky].	
+042	test	api	Thêm [middleware] kiểm tra [token] trước khi vào [controller].	
+043	test	api	Đổi [API] này từ [GET] sang [POST] và kiểm tra dữ liệu đầu vào.	
+044	test	api	Giới hạn mỗi người dùng 100 [request] một phút.	
+045	test	api	Viết tài liệu cho từng [endpoint] bằng [OpenAPI].	
+046	test	api	Trả về mã 404 khi không tìm thấy sản phẩm, đừng trả về [null].	
+047	test	api	Thêm [pagination] cho danh sách này, mỗi trang 20 mục.	
+048	test	api	Lưu kết quả vào [cache] trong 5 phút để giảm tải cho [server].	
+049	test	frontend	Chuyển [file] này từ [JavaScript] sang [TypeScript].	
+050	test	frontend	Thêm [dark mode] nhưng giữ nguyên màu thương hiệu.	
+051	test	frontend	Cái [modal] này không đóng được khi bấm phím [Escape].	
+052	test	frontend	Dùng [Tailwind] thay cho đống [CSS] viết tay này.	
+053	test	frontend	[State] này nên nằm ở [component] cha, đừng truyền [props] qua nhiều lớp.	
+054	test	frontend	Cái [dropdown] bị che mất trên điện thoại, sửa lại phần [layout].	
+055	test	frontend	[React] báo thiếu [key] trong danh sách, sửa giúp mình.	
+056	test	frontend	Thêm hiệu ứng [loading] trong lúc chờ dữ liệu về.	
+057	test	data	Thêm [index] cho cột [email] để câu [query] chạy nhanh hơn.	
+058	test	data	Viết [migration] thêm cột ngày sinh vào bảng khách hàng.	
+059	test	data	Đọc [file] [orders.csv|file] bằng [pandas] rồi bỏ các dòng trùng.	Đọc file orders chấm csv bằng pandas rồi bỏ các dòng trùng.
+060	test	data	Chuyển [database] từ [SQLite] sang [PostgreSQL].	
+061	test	data	Sao lưu dữ liệu trước khi chạy [migration] trên [production].	
+062	test	data	Câu [SQL] này bị chậm vì [join] quá nhiều bảng.	
+063	test	devops	Viết [Dockerfile|file] cho dự án này, dùng bản [Python] 3.12.	Viết Dockerfile cho dự án này, dùng bản Python 3 chấm 12.
+064	test	devops	[Deploy] bản mới lên [staging] trước, chưa đụng vào [production].	
+065	test	devops	[Pipeline] bị đỏ ở bước [lint], xem lỗi gì rồi sửa.	
+066	test	devops	Chạy [npm run build|command] xem có cảnh báo nào không.	
+067	test	devops	Khởi động lại [nginx] rồi kiểm tra cổng 8080.	
+068	test	devops	Đưa mật khẩu ra khỏi [code] và đọc từ [environment variable].	
+069	test	devops	Thêm [GitHub Actions] để tự chạy [test] mỗi khi có người [push].	
+070	test	devops	Nếu [deploy] lỗi thì [rollback] về phiên bản 1.4 ngay.	Nếu deploy lỗi thì rollback về phiên bản 1 chấm 4 ngay.
+071	test	ai	[Fine-tune] mô hình này 3 [epoch] với [learning rate] nhỏ hơn.	
+072	test	ai	Viết lại [prompt] cho ngắn hơn nhưng giữ đủ ràng buộc.	
+073	test	ai	Tính [embedding] cho từng đoạn văn rồi lưu vào [vector database].	
+074	test	ai	[Model] bị [overfitting], thử thêm [dropout] xem sao.	
+075	test	ai	Lưu [checkpoint] sau mỗi [epoch] để lỡ tắt máy còn chạy tiếp.	
+076	test	ai	Cho [agent] này gọi thêm [tool] tìm kiếm, nhưng phải hỏi mình trước.	
+077	test	docs	[Refactor] hàm này cho dễ đọc, đừng đổi kết quả của nó.	
+078	test	docs	Đổi tên hàm [get_user_data|name] thành [fetch_profile|name].	Đổi tên hàm get user data thành fetch profile.
+079	test	docs	Thêm [type hint] và [docstring] cho mấy hàm trong [file] [utils.py|file].	Thêm type hint và docstring cho mấy hàm trong file utils chấm py.
+080	test	docs	Xóa các [import] không dùng rồi chạy lại [linter].	
+081	test	docs	Nâng [Django] lên bản 5 và đọc kỹ [changelog] trước.	
+082	test	vi_only	Mấy ngày giáp tết đường phố đông nghịt người.	
+083	test	vi_only	Đưa mình cây bút để ghi lại mấy ý này.	
+084	test	vi_only	Ăn cơm, mít để dành tráng miệng.	
+085	test	vi_only	Ông đốc công dặn thợ nghỉ tay lúc 11 giờ.	
+086	test	vi_only	Cái áo này bị phai màu sau vài lần giặt.	
+087	test	vi_only	Con mèo nằm lì trên nóc tủ cả buổi chiều.	
+088	test	vi_only	Trời nổi lốc to quá, đóng hết cửa sổ lại.	
+089	test	vi_only	Bất kể thế nào cũng phải làm xong phần này trước 5 giờ.	
+090	test	vi_only	Đổ cát vào sân rồi san phẳng ra giúp chú.	
+091	test	vi_only	Cô ấy cột tóc gọn gàng rồi mới vào bếp.	
+092	test	vi_only	Kiểm tra lại toàn bộ rồi tóm tắt cho mình trong 3 ý.	
+093	test	vi_only	Sửa lại câu chữ cho tự nhiên hơn, đừng dài dòng quá.	
+094	test	vi_only	Giữ nguyên phần đầu, chỉ thay đổi đoạn kết thôi.	
+095	test	vi_only	Nếu chưa chắc thì nói là chưa chắc, đừng đoán.	
+096	test	vi_only	Làm từng bước một và dừng lại cho mình xem trước khi làm tiếp.	
+097	test	vi_only	So sánh 2 cách làm này rồi chọn cách đơn giản hơn.	
+098	test	vi_only	Con chim bồ câu đậu trên mái nhà, kêu suốt buổi sáng.	
+099	test	vi_only	Mình thấy phần này chạy chậm, tìm cách làm cho nhanh hơn.	
+100	test	vi_only	Ghi lại những gì đã làm hôm nay để mai mình đọc lại.	

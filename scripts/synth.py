@@ -1,0 +1,59 @@
+"""Make synthetic speech for testing the pipeline. It is never a benchmark result.
+
+Uses VieNeu-TTS v3 Turbo (Apache-2.0) with its built-in voices, on the CPU. It needs its own
+environment, because its dependencies are separate from the speech recognition ones:
+
+    python3 -m venv .venv-tts
+    .venv-tts/bin/pip install vieneu==3.9.2
+    .venv-tts/bin/python scripts/synth.py
+"""
+
+import argparse
+import sys
+import wave
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from devspeech.data import ROOT, load_sentences, write_speaker  # noqa: E402
+
+# The split belongs to the voice, exactly as it does for a person.
+VOICES = {"tune": 1, "test": 2}
+
+
+def save_wav(path: Path, samples: np.ndarray, rate: int) -> None:
+    pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(rate)
+        wav.writeframes(pcm.tobytes())
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=ROOT / "synthetic")
+    parser.add_argument("--limit", type=int, help="only the first N sentences of each split")
+    args = parser.parse_args()
+
+    from vieneu import Vieneu
+
+    tts = Vieneu()
+    names = [voice_id for _, voice_id in tts.list_preset_voices()]
+    sentences = load_sentences().values()
+    for split, count in VOICES.items():
+        chosen, names = names[:count], names[count:]
+        for number, voice in enumerate(chosen, start=1):
+            folder = args.out / f"synth-{split}-{number}"
+            write_speaker(folder, kind="synthetic", split=split, voice=voice, tts="vieneu 3.9.2")
+            for sentence in [s for s in sentences if s.set == split][: args.limit]:
+                path = folder / f"{sentence.id}.wav"
+                if not path.exists():
+                    samples = np.asarray(tts.infer(sentence.say, voice=voice), dtype="float32")
+                    save_wav(path, samples.reshape(-1), tts.sample_rate)
+            print(folder, flush=True)
+
+
+if __name__ == "__main__":
+    main()

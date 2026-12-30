@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thu âm · vi-devspeech</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f6f3, #141a18);
+    --panel: light-dark(#ffffff, #1d2522);
+    --ink: light-dark(#17211d, #e8eeea);
+    --soft: light-dark(#5a6862, #9baba4);
+    --line: light-dark(#d5ddd8, #35413c);
+    --accent: light-dark(#0b6b52, #5ed0ab);
+    --on-accent: light-dark(#ffffff, #0c1f19);
+    --rec: light-dark(#c2331f, #ff8068);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 1rem/1.55 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between;
+    align-items: baseline; }
+  h1 { font-size: 1.1rem; margin: 0; }
+  progress { width: 100%; height: .6rem; accent-color: var(--accent); margin: .75rem 0 1.25rem; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 1.5rem; }
+  .meta, .hint { color: var(--soft); font-size: .92rem; }
+  #text { font-size: clamp(1.5rem, 4.5vw, 2.1rem); line-height: 1.4; margin: .5rem 0 .75rem;
+    min-height: 2.8em; text-wrap: pretty; }
+  #text b { color: var(--accent); font-weight: 650; }
+  #meter { height: .5rem; border-radius: 1rem; background: var(--line); overflow: hidden;
+    margin: 1.25rem 0 1rem; }
+  #level { height: 100%; width: 0; background: var(--accent); }
+  .buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+  button { font: inherit; min-height: 44px; padding: .5rem 1.1rem; border-radius: 8px;
+    border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+  #record { background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+    min-width: 11rem; font-weight: 600; }
+  body.recording #record { background: var(--rec); border-color: var(--rec); }
+  body.recording #level { background: var(--rec); }
+  audio { width: 100%; margin-top: 1rem; }
+  #message { min-height: 1.6em; margin: .75rem 0 0; }
+  #message.bad { color: var(--rec); font-weight: 600; }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 .35em; font-size: .85em; }
+  h2 { font-size: 1rem; margin: 2rem 0 .6rem; }
+  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: .4rem; }
+  #list button { padding: 0; font-variant-numeric: tabular-nums; }
+  #list .done { background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color: var(--accent); }
+  #list [aria-current] { outline: 3px solid var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Thu âm cho <span id="speaker"></span></h1>
+    <span id="count" aria-live="polite"></span>
+  </header>
+  <progress id="progress" max="100" value="0" aria-label="Tiến độ"></progress>
+
+  <section class="panel">
+    <div class="meta" id="position"></div>
+    <p id="text"></p>
+    <p class="hint" id="say"></p>
+    <div id="meter" aria-hidden="true"><div id="level"></div></div>
+    <div class="buttons">
+      <button id="record">Bắt đầu thu</button>
+      <button id="save" disabled>Lưu, sang câu sau</button>
+      <button id="previous">Câu trước</button>
+      <button id="next">Bỏ qua</button>
+    </div>
+    <audio id="player" controls hidden></audio>
+    <p id="message" role="status"></p>
+  </section>
+
+  <p class="hint">
+    <kbd>Space</kbd> thu hoặc dừng · <kbd>Enter</kbd> lưu · <kbd>←</kbd> <kbd>→</kbd> đổi câu.
+    Muốn thu lại thì bấm thu lần nữa; bản mới thay bản cũ khi lưu.
+  </p>
+  <h2>Tất cả câu</h2>
+  <div id="list"></div>
+  <p class="hint">File âm thanh chỉ nằm trên máy này: <code id="folder"></code></p>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+let items = [], index = 0, take = null, audio = null, recording = null, busy = false;
+
+function say(text, bad = false) {
+  $("message").textContent = text;
+  $("message").classList.toggle("bad", bad);
+}
+
+function showText(item) {
+  // Highlight terms without ever treating the sentence as HTML.
+  const box = $("text");
+  box.replaceChildren();
+  let rest = item.text;
+  for (const term of item.terms) {
+    const at = rest.indexOf(term);
+    const bold = document.createElement("b");
+    bold.textContent = term;
+    box.append(rest.slice(0, at), bold);
+    rest = rest.slice(at + term.length);
+  }
+  box.append(rest);
+}
+
+function setPlayer(url) {
+  const player = $("player");
+  if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src);
+  player.hidden = !url;
+  if (url) player.src = url; else player.removeAttribute("src");
+}
+
+function render() {
+  const item = items[index], done = items.filter((i) => i.done).length;
+  $("count").textContent = `${done} / ${items.length} câu đã lưu`;
+  $("progress").max = items.length;
+  $("progress").value = done;
+  $("position").textContent = `Câu ${item.id}${item.done ? " · đã lưu" : ""}`;
+  showText(item);
+  $("say").textContent = item.say ? `Gợi ý cách đọc: ${item.say}` : "";
+  $("record").textContent = recording ? "Dừng" : take || item.done ? "Thu lại" : "Bắt đầu thu";
+  document.body.classList.toggle("recording", Boolean(recording));
+  $("save").disabled = !take || busy;
+  $("previous").disabled = Boolean(recording) || index === 0;
+  $("next").disabled = Boolean(recording) || index === items.length - 1;
+  $("list").replaceChildren(...items.map((it, i) => {
+    const button = document.createElement("button");
+    button.textContent = it.id;
+    button.className = it.done ? "done" : "";
+    button.setAttribute("aria-label", `Câu ${it.id}${it.done ? ", đã lưu" : ""}`);
+    if (i === index) button.setAttribute("aria-current", "true");
+    button.onclick = () => go(i);
+    return button;
+  }));
+}
+
+function go(i) {
+  if (recording || busy || i < 0 || i >= items.length) return;
+  if (take && !confirm("Bản thu này chưa lưu. Bỏ nó?")) return;
+  index = i;
+  take = null;
+  say("");
+  setPlayer(items[i].done ? `/api/clip/${items[i].id}?t=${Date.now()}` : "");
+  render();
+}
+
+const WORKLET = `registerProcessor("tap", class extends AudioWorkletProcessor {
+  process(inputs) { if (inputs[0][0]) this.port.postMessage(inputs[0][0].slice()); return true; }
+});`;
+
+async function openMicrophone() {
+  if (audio) return audio;
+  // Raw sound: browser clean-up would hide what a real dictation app has to deal with.
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: {
+    channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const context = new AudioContext();
+  await context.audioWorklet.addModule(
+    URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+  const tap = new AudioWorkletNode(context, "tap");
+  const source = context.createMediaStreamSource(stream);
+  source.connect(tap).connect(context.destination);  // the tap outputs silence
+  context.keepAlive = [stream, source, tap];
+  tap.port.onmessage = ({ data }) => {
+    const peak = data.reduce((max, x) => Math.max(max, Math.abs(x)), 0);
+    $("level").style.width = `${Math.min(100, Math.sqrt(peak) * 100)}%`;
+    if (recording) recording.push(data);
+  };
+  return (audio = context);
+}
+
+function toWav(chunks, rate) {
+  const length = chunks.reduce((n, c) => n + c.length, 0);
+  const view = new DataView(new ArrayBuffer(44 + length * 2));
+  const ascii = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  ascii(0, "RIFF"); view.setUint32(4, 36 + length * 2, true); ascii(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  ascii(36, "data"); view.setUint32(40, length * 2, true);
+  let at = 44, peak = 0;
+  for (const chunk of chunks) for (const x of chunk) {
+    peak = Math.max(peak, Math.abs(x));
+    view.setInt16(at, Math.max(-1, Math.min(1, x)) * 32767, true);
+    at += 2;
+  }
+  return { blob: new Blob([view], { type: "audio/wav" }), peak, seconds: length / rate };
+}
+
+async function toggle() {
+  if (busy) return;
+  if (!recording) {
+    busy = true;
+    try {
+      const context = await openMicrophone();
+      await context.resume();
+      $("player").pause();
+      take = null;
+      recording = [];
+      say("Đang thu…");
+    } catch (error) {
+      say(`Không mở được micro (${error.name}). Hãy cho phép trang này dùng micro.`, true);
+    }
+    busy = false;
+  } else {
+    const chunks = recording;
+    recording = null;
+    take = toWav(chunks, audio.sampleRate);
+    setPlayer(URL.createObjectURL(take.blob));
+    if (take.seconds < 0.5) { take = null; setPlayer(""); say("Bản thu quá ngắn, thu lại nhé.", true); }
+    else if (take.peak < 0.02) say("Tiếng rất nhỏ. Nên lại gần micro và thu lại.", true);
+    else if (take.peak > 0.99) say("Tiếng bị vỡ. Nên lùi xa micro và thu lại.", true);
+    else say(`Đã thu ${take.seconds.toFixed(1)} giây. Nghe lại, rồi lưu hoặc thu lại.`);
+  }
+  render();
+}
+
+async function save() {
+  if (!take || busy || recording) return;
+  busy = true;
+  render();
+  try {
+    const response = await fetch(`/api/clip/${items[index].id}`, { method: "POST", body: take.blob });
+    const reply = await response.json();
+    if (!response.ok) throw new Error(reply.error);
+    items[index].done = true;
+    take = null;
+    busy = false;
+    const later = items.findIndex((item, i) => i > index && !item.done);
+    const target = later >= 0 ? later : items.findIndex((item) => !item.done);
+    if (target >= 0) go(target);
+    else { go(index); say("Xong hết rồi. Cảm ơn bạn!"); }
+  } catch (error) {
+    busy = false;
+    render();
+    say(`Chưa lưu được: ${error.message}. Bản thu vẫn còn, thử lưu lại.`, true);
+  }
+}
+
+$("record").onclick = toggle;
+$("save").onclick = save;
+$("previous").onclick = () => go(index - 1);
+$("next").onclick = () => go(index + 1);
+document.addEventListener("keydown", (event) => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target.closest("audio")) return;
+  const action = { " ": toggle, Enter: save, ArrowLeft: () => go(index - 1),
+    ArrowRight: () => go(index + 1) }[event.key];
+  // Enter on a focused button keeps its normal meaning.
+  if (!action || (event.key === "Enter" && event.target.closest("button") && !take)) return;
+  event.preventDefault();
+  action();
+});
+addEventListener("beforeunload", (event) => { if (take || recording) event.preventDefault(); });
+
+const state = await (await fetch("/api/state")).json();
+items = state.items;
+$("speaker").textContent = state.speaker;
+$("folder").textContent = state.folder;
+go(Math.max(0, items.findIndex((item) => !item.done)));
+</script>
+</body>
+</html>

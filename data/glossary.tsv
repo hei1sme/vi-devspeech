@@ -1,0 +1,98 @@
+# A sample user glossary: the spelling to write, then forms a recogniser might write instead (separated by |).
+# Written from general knowledge of Vietnamese pronunciation, before any model was run. See docs/conventions.md.
+# Some benchmark terms are left out on purpose, and some terms here never occur in the benchmark.
+term	heard
+agent	ây dần|ê dần
+API	ây pi ai|a pi ai|ê pi ai
+async	ây sinh|a sinh
+await	ơ quết
+backend	bách en|bách end|bạch en
+batch size	bát sai|bách sai
+branch	bờ ran|bơ răng
+bug	
+build	
+button	bát tần|bớt tần
+cache	két sờ
+checkpoint	chếch poi|chếch poin
+class	cờ lát
+clone	cờ lôn|cờ lon
+code	
+commit	com mít|cơm mít|còm mít|cam mít
+component	com pô nần|cơm pô nần
+conflict	con phờ lích|còn phờ lích
+container	con tên nơ|công ten nơ
+CSS	xi ét ét|xê ét ét
+dark mode	đác mốt|đạc mốt
+database	đa ta bây|đây ta bây|đa ta bết
+debug	đi bấc|đì bấc|đê bấc
+deploy	đi ploi|đì ploi|đíp loi|đi loi
+Django	giăng gô
+Docker	đốc cờ|đóc cơ
+docker compose	đốc cờ com pô|đốc cơ com pô
+dropout	đờ róp ao
+embedding	em bét đinh|em be đinh
+endpoint	en poi|en poin|end poi
+epoch	ê póc|i póc
+exception	ếch xép sần|ích xép sần
+fine-tune	phai tun|phai tiu
+framework	phờ rem quốc|phrêm quốc
+frontend	phờ ron en|phờ ron end
+git	
+GitHub	gít hớp|gít hắp|ghít hớp
+GPU	gi pi diu|giê pê u
+hook	
+import	im pót|im po
+index	in đếch|in đéc
+JavaScript	gia va sờ cờ ríp|da va cờ ríp
+join	
+JSON	giây sơn|gi sơn|dây sơn
+Kubernetes	cu bơ nét tít
+lambda	lam đa
+layout	lây ao|lay ao
+lint	
+localhost	lô cồ hốt|lô can hốt
+log	
+merge	mơ giờ
+middleware	mít đồ que|mi đồ que
+migration	mai grây sần|mai gờ rây sần
+model	mô đồ|mo đồ
+nginx	en gin ích|en gin ếch
+Node.js	nốt gi ét
+null	
+overfitting	âu vờ phít tinh|ô vờ phít tinh
+pandas	pan đát|pan đa
+pipeline	pai lai|pai lai nờ|bai lai
+PostgreSQL	pốt gờ rét|pót gờ rét|postgres
+production	pờ rô đắc sần|pro đắc sần
+prompt	pờ rôm
+props	pờ róp
+pull request	pun ri quét|pu ri quét|bun ri quét|pull ri quét
+push	
+pytest	pai tét|bai tét
+Python	pai thon|bai thon|pai thần
+PyTorch	pai tót
+query	que ri|quy ri|quơ ri
+React	ri ách|ri ác|rì ách
+README.md	rít mi chấm em đê|rít mi chấm md|read me chấm md|readme md
+rebase	ri bây|ri bết
+refactor	ri phách tơ|rì phách tơ|ri phác tơ
+repo	ri pô|rê pô
+request	ri quét|ri quết
+rollback	râu bách|rô bách
+schema	sờ ki ma
+server	sơ vơ|sẹc vơ|xéc vơ
+SQL	ét quy eo|ét kiu eo|si quồ
+stack trace	sờ tách trây|sờ tắc trây
+staging	sờ tây ging|sờ tây ding
+stash	sờ tát
+state	sờ tây
+Tailwind	theo quin|tai quin
+terminal	tơ mi nồ|tơ mi nan
+test	
+timeout	tham ao|thai ao|tai ao
+token	tô cần|tâu cần
+TypeScript	thai sờ cờ ríp|tai sờ cờ ríp
+unit test	diu nít tét|iu nít tét|u nít tét
+vector database	véc tơ đa ta bây|vếch tơ đa ta bây
+webhook	quép húc|goép húc
+workflow	quốc phờ lâu|guốc phờ lâu
