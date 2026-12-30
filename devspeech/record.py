@@ -34,7 +34,7 @@ def check_wav(data: bytes) -> None:
 
 
 def make_server(
-    sentences: dict[str, Sentence], folder: Path, *, split: str = "test", port: int = 8765
+    sentences: dict[str, Sentence], folder: Path, *, split: str = "test", port: int = 8931
 ) -> ThreadingHTTPServer:
     if not (folder / "speaker.json").exists():
         write_speaker(

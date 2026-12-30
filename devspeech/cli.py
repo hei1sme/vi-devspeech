@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     command.add_argument("--speaker", required=True, help="a code such as hei or s02, not a name")
     command.add_argument("--split", choices=("test", "tune"), default="test")
     command.add_argument("--out", type=Path, default=ROOT / "recordings")
-    command.add_argument("--port", type=int, default=8765)
+    command.add_argument("--port", type=int, default=8931)
 
     command = add("run", run, "transcribe the recordings with local models")
     command.add_argument("--audio", type=Path, default=ROOT / "recordings")

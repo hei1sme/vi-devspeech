@@ -24,6 +24,8 @@ That is the gap this repository works on.
 | [nhatminh/code_switch_OM](https://huggingface.co/datasets/nhatminh/code_switch_OM), [ViEn-CS-Enhanced](https://huggingface.co/datasets/azan100an/ViEn-CS-Enhanced) | About 49,700 clips cut from YouTube, with English words marked | All topics. The cards say that the labels were made by machine and not checked by people, and no licence for the audio is given |
 | [TuanPhat/ViEn-CS-Speech](https://huggingface.co/datasets/TuanPhat/ViEn-CS-Speech) | 17 hours, general and technical words | Partly AI-generated speech, research-only, mixed source rights |
 | [DongLaoAudio-Vi-En-2000h](https://huggingface.co/datasets/DongLao/DongLaoAudio-Vi-En-2000h) | 2,009 hours, 4,690 voices, CC BY 4.0 | Fully synthetic |
+| [ViEn-CS](https://github.com/MyGit197/ViEn-CS) | 402 hours from public media, 17 topics, 142 hours with English words. Its two code-switching test sets (13 hours) were checked by people, and one is built from rare terms | General media speech, not dictated requests. The README does not list the topics or mention speaker labels. We read the README only, not the Kaggle files |
+| [VietPrism](https://arxiv.org/abs/2609.30005) | 993 hours from online videos, 1,262 verified speakers, nearly half with English words | Speaker labels, but general video speech made for speech and deepfake research. We read the abstract only and did not find a download |
 | [ViMedCSS](https://arxiv.org/abs/2602.12911) | 34 hours, 16,576 utterances, English medical terms | Medicine. Its lexicon-based term scoring is a useful model |
 | [gijs/sea_speech](https://huggingface.co/datasets/gijs/sea_speech) | 473 hours of code-switched clips, Vietnamese included | Access is restricted, so we only read the summary |
 

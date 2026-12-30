@@ -55,9 +55,10 @@ echo "sửa com mít này rồi tạo pun ri quét" | python3 -m devspeech corre
 python3 -m devspeech record --speaker s01
 ```
 
-Open <http://localhost:8765>. Press <kbd>Space</kbd> to start and stop, listen, then <kbd>Enter</kbd>
+Open <http://localhost:8931>. Press <kbd>Space</kbd> to start and stop, listen, then <kbd>Enter</kbd>
 to save. You can stop and continue later. The audio stays in `recordings/`, which git ignores.
-Use a code for the speaker, not a name.
+Use a code for the speaker, not a name. If another program answers at that address, add `--port 8947`
+and open that port instead.
 
 ### Compare the models
 

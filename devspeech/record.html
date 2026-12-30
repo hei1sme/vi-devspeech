@@ -90,6 +90,7 @@
 <script type="module">
 const $ = (id) => document.getElementById(id);
 let items = [], index = 0, take = null, audio = null, recording = null, busy = false;
+let onSound = () => {};
 
 function say(text, bad = false) {
   $("message").textContent = text;
@@ -156,6 +157,14 @@ const WORKLET = `registerProcessor("tap", class extends AudioWorkletProcessor {
   process(inputs) { if (inputs[0][0]) this.port.postMessage(inputs[0][0].slice()); return true; }
 });`;
 
+// A microphone can take a moment to start. Waiting for it keeps the first word of the take.
+function firstSound() {
+  return new Promise((resolve, reject) => {
+    onSound = resolve;
+    setTimeout(() => reject(new DOMException("", "NoSignal")), 5000);
+  });
+}
+
 async function openMicrophone() {
   if (audio) return audio;
   // Raw sound: browser clean-up would hide what a real dictation app has to deal with.
@@ -171,6 +180,7 @@ async function openMicrophone() {
   tap.port.onmessage = ({ data }) => {
     const peak = data.reduce((max, x) => Math.max(max, Math.abs(x)), 0);
     $("level").style.width = `${Math.min(100, Math.sqrt(peak) * 100)}%`;
+    onSound();
     if (recording) recording.push(data);
   };
   return (audio = context);
@@ -198,10 +208,12 @@ async function toggle() {
   if (busy) return;
   if (!recording) {
     busy = true;
+    say("Đang mở micro, chờ chút…");
     try {
+      $("player").pause();
       const context = await openMicrophone();
       await context.resume();
-      $("player").pause();
+      await firstSound();
       take = null;
       recording = [];
       say("Đang thu…");
@@ -210,6 +222,9 @@ async function toggle() {
     }
     busy = false;
   } else {
+    busy = true;
+    await new Promise((done) => setTimeout(done, 300));  // sound still on its way: keep the last word
+    busy = false;
     const chunks = recording;
     recording = null;
     take = toWav(chunks, audio.sampleRate);
