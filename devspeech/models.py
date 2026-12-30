@@ -4,6 +4,7 @@ import gc
 import hashlib
 import os
 import platform
+import subprocess
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -130,6 +131,17 @@ def _load(spec: ModelSpec, device: str):
     return transcribe
 
 
+def _gpu_clock() -> float | None:
+    """Current GPU clock as a share of its maximum. A laptop on battery can fall below 0.1."""
+    query = ["nvidia-smi", "--query-gpu=clocks.sm,clocks.max.sm", "--format=csv,noheader,nounits"]
+    try:
+        output = subprocess.run(query, capture_output=True, text=True, timeout=10).stdout
+        now, highest = output.splitlines()[0].split(",")
+        return round(int(now) / int(highest), 2)
+    except (OSError, subprocess.TimeoutExpired, IndexError, ValueError):
+        return None
+
+
 def run_model(spec: ModelSpec, clips: list[Clip], out: Path) -> dict:
     """Transcribe every clip one by one, as a dictation app would, and write one JSONL file."""
     import torch
@@ -151,6 +163,7 @@ def run_model(spec: ModelSpec, clips: list[Clip], out: Path) -> dict:
             text = transcribe(samples)
             latencies.append(time.perf_counter() - started)
             rows.append({"speaker": clip.speaker, "id": clip.sentence_id, "text": text})
+    gpu_clock = _gpu_clock() if device == "cuda" else None  # while the GPU is still warm
     write_jsonl(out / f"{spec.name}.jsonl", rows)
 
     audio_seconds = sum(wav_seconds(clip.path) for clip in clips)
@@ -166,6 +179,7 @@ def run_model(spec: ModelSpec, clips: list[Clip], out: Path) -> dict:
         "times_real_time": round(audio_seconds / sum(latencies), 1),
         "median_latency_ms": round(sorted(latencies)[len(latencies) // 2] * 1000),
         "cpu_load": round(os.getloadavg()[0] / os.cpu_count(), 2),  # above 1: the PC was busy
+        "gpu_clock": gpu_clock,
         "torch": torch.__version__,
         "transformers": transformers.__version__,
     }

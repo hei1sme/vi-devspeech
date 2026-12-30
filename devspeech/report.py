@@ -205,6 +205,12 @@ def _markdown(result: dict, meta: dict) -> str:
     lines += ["## Memory and speed", "", "One clip at a time, greedy decoding.", ""]
     if any(m.get("cpu_load", 0) > 0.7 for m in meta["models"]):
         lines += ["> Other programs were using the CPU during this run, so it looks too slow.", ""]
+    if any((m.get("gpu_clock") or 1) < 0.5 for m in meta["models"]):
+        lines += [
+            "> **The GPU was slowed down** (a laptop on battery does this). Memory is right, but "
+            "do not use the speed numbers.",
+            "",
+        ]
     lines += _table(
         ["Model", "Licence", "Device", "Peak VRAM", "Median time per clip", "× real time"],
         [

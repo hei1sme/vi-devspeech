@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from devspeech import models
 from devspeech.cli import main
 from devspeech.data import load_clips, load_sentences, write_jsonl, write_speaker
 
@@ -59,3 +60,29 @@ def test_human_and_synthetic_speech_cannot_be_mixed(tmp_path):
         (tmp_path / name / "001.wav").touch()
     with pytest.raises(ValueError, match="mixes"):
         load_clips(tmp_path)
+
+
+def test_running_models_one_by_one_builds_one_comparison(tmp_path, monkeypatch):
+    def fake(spec, clips, out):
+        rows = [
+            {"speaker": c.speaker, "id": c.sentence_id, "text": SENTENCES[c.sentence_id].text}
+            for c in clips
+        ]
+        write_jsonl(out / f"{spec.name}.jsonl", rows)
+        return {"name": spec.name, "licence": spec.licence, "device": "cpu", "peak_vram_gb": None,
+                "median_latency_ms": 1, "times_real_time": 1.0}  # fmt: skip
+
+    monkeypatch.setattr(models, "run_model", fake)
+    audio, out = tmp_path / "audio", tmp_path / "out"
+    write_speaker(audio / "hei", kind="human", split="test")
+    (audio / "hei" / "021.wav").touch()
+    for name in ("phowhisper-medium", "qwen3-asr-1.7b", "phowhisper-medium"):
+        assert main(["run", "--audio", str(audio), "--out", str(out), "--models", name]) == 0
+    assert main(["report", str(out)]) == 0
+    result = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert set(result["models"]) == {"phowhisper-medium", "qwen3-asr-1.7b"}
+
+    write_speaker(audio / "s02", kind="human", split="test")
+    (audio / "s02" / "021.wav").touch()
+    with pytest.raises(SystemExit, match="other speakers"):
+        main(["run", "--audio", str(audio), "--out", str(out), "--models", "qwen3-asr-1.7b"])

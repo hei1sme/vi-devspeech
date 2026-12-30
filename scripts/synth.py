@@ -24,6 +24,8 @@ VOICES = {"tune": 1, "test": 2}
 
 
 def save_wav(path: Path, samples: np.ndarray, rate: int) -> None:
+    quiet = np.zeros(int(0.3 * rate), dtype="float32")  # people do not start at sample zero
+    samples = np.concatenate([quiet, np.asarray(samples).reshape(-1), quiet])
     pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2")
     with wave.open(str(path), "wb") as wav:
         wav.setnchannels(1)
@@ -35,7 +37,7 @@ def save_wav(path: Path, samples: np.ndarray, rate: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "synthetic")
-    parser.add_argument("--limit", type=int, help="only the first N sentences of each split")
+    parser.add_argument("--every", type=int, default=1, help="use only every Nth test sentence")
     args = parser.parse_args()
 
     from vieneu import Vieneu
@@ -50,11 +52,12 @@ def main() -> None:
             write_speaker(
                 folder, kind="synthetic", split=split, voice=voice, tts="VieNeu-TTS v3 Nano"
             )
-            for sentence in [s for s in sentences if s.set == split][: args.limit]:
+            step = args.every if split == "test" else 1
+            for sentence in [s for s in sentences if s.set == split][::step]:
                 path = folder / f"{sentence.id}.wav"
                 if not path.exists():
                     samples = tts.infer(sentence.say, voice=voice, steps=8, sway=-1)
-                    save_wav(path, np.asarray(samples).reshape(-1), tts.sample_rate)
+                    save_wav(path, samples, tts.sample_rate)
             print(folder, flush=True)
 
 

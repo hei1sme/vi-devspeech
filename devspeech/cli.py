@@ -57,6 +57,11 @@ def run(args) -> None:
         "models": [],
     }
     out.mkdir(parents=True, exist_ok=True)
+    if (out / "meta.json").exists():  # add models to an earlier run on the same recordings
+        earlier = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+        if earlier["speakers"] != meta["speakers"]:
+            raise SystemExit(f"{out} holds a run with other speakers. Choose a new --out folder.")
+        meta["models"] = [m for m in earlier["models"] if m["name"] not in args.models]
     for name in args.models:
         print(f"{name}: {len(clips)} clips ...", flush=True)
         info = run_model(MODELS[name], clips, out)
@@ -131,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
 
     command = add("run", run, "transcribe the recordings with local models")
     command.add_argument("--audio", type=Path, default=ROOT / "recordings")
-    command.add_argument("--out", type=Path)
+    command.add_argument("--out", type=Path, help="reuse a folder to add models to it")
     names = ["whisper-large-v3-turbo", "phowhisper-medium", "qwen3-asr-1.7b"]
     command.add_argument("--models", nargs="+", choices=names, default=names)
 
