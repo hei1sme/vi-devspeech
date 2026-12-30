@@ -42,7 +42,7 @@ Rules for spelling, numbers and splits are in [conventions.md](conventions.md).
 
 1. **Recognise.** Whisper large-v3-turbo, PhoWhisper-medium and Qwen3-ASR-1.7B, with pinned versions
    ([models.py](../devspeech/models.py)), one clip at a time, greedy decoding.
-   The models are told that the language is Vietnamese and get no hints about vocabulary.
+   Whisper's usual retry when it starts to repeat itself is not used. The models are told that the language is Vietnamese and get no hints about vocabulary.
 2. **Normalise.** The reference and the output go through the same function, so `package.json` and
    "package chấm json" are equal ([text.py](../devspeech/text.py)).
 3. **Score.** Word error rate, and the share of marked terms that appear exactly. Intervals are 95%
@@ -78,10 +78,204 @@ threshold, so this is not an independent test.
 
 <!-- results:start -->
 
-**Not measured yet.** The pipeline was tested on [synthetic speech](synthetic-run.md) only. Those scores
-are not results, and the command that fills this section refuses them.
+> These results describe **one speaker only** (hei). The intervals cover the choice of sentences, not other people.
+
+Test split only. Clips scored: whisper-large-v3-turbo 80, phowhisper-medium 80, qwen3-asr-1.7b 80. 95% bootstrap intervals over speakers and sentences.
+
+### Models
+
+| Model | WER | Term recall | Term recall, spaces ignored | WER, no-term sentences |
+|---|---|---|---|---|
+| whisper-large-v3-turbo | 71.1% [17.5%, 175.2%] | 39.7% [29.6%, 49.6%] | 40.5% [30.3%, 50.4%] | 10.6% [6.3%, 15.4%] |
+| phowhisper-medium | 29.2% [24.4%, 34.2%] | 12.4% [6.7%, 18.8%] | 13.2% [7.4%, 19.6%] | 8.2% [4.4%, 13.4%] |
+| qwen3-asr-1.7b | 17.9% [14.3%, 21.3%] | 40.5% [30.7%, 50.8%] | 43.8% [33.3%, 53.8%] | 8.2% [3.4%, 13.4%] |
+
+**whisper-large-v3-turbo ran away** on sentence 022 (443 errors): the output is more than twice as long as what was said. Without it, WER is 20.7% [16.6%, 25.4%].
+
+### Which terms go wrong, before correction
+
+Terms found / terms said.
+
+| Group | whisper-large-v3-turbo | phowhisper-medium | qwen3-asr-1.7b |
+|---|---|---|---|
+| All terms | 48 / 121 (40%) | 15 / 121 (12%) | 49 / 121 (40%) |
+| One word | 47 / 108 (44%) | 13 / 108 (12%) | 45 / 108 (42%) |
+| Several words | 1 / 13 (8%) | 2 / 13 (15%) | 4 / 13 (31%) |
+| In the glossary | 29 / 75 (39%) | 5 / 75 (7%) | 27 / 75 (36%) |
+| Not in the glossary | 19 / 46 (41%) | 10 / 46 (22%) | 22 / 46 (48%) |
+| Kind: command | 0 / 2 (0%) | 0 / 2 (0%) | 1 / 2 (50%) |
+| Kind: file | 1 / 6 (17%) | 0 / 6 (0%) | 1 / 6 (17%) |
+| Kind: name | 2 / 2 (100%) | 0 / 2 (0%) | 0 / 2 (0%) |
+| Kind: word | 45 / 111 (41%) | 15 / 111 (14%) | 47 / 111 (42%) |
+
+Every term that at least one model missed, most missed first, with what was written instead (the alignment is approximate). Each term is said only a few times, so this is a list of errors, not a ranking of difficulty.
+
+| Term | whisper-large-v3-turbo | phowhisper-medium | qwen3-asr-1.7b |
+|---|---|---|---|
+| `test` | missed 1 of 4: `tết` | missed 4 of 4: `tét`, `tết`, `tép` | missed 2 of 4: `tết` |
+| `commit` | missed 2 of 2: `comic`, `con mic` | missed 2 of 2: `của mít`, `con mít` | missed 2 of 2: `viết`, `con bit` |
+| `epoch` | missed 2 of 2: `ebook`, `e box` | missed 2 of 2: `bà ấy í bóp`, `ipod` | missed 2 of 2: `e book`, `ebot` |
+| `null` | missed 2 of 2: `nuôi` | missed 2 of 2: `nhun`, `nung` | missed 2 of 2: `nùn`, `luôn` |
+| `migration` | missed 2 of 2: `with my registration`, `meration` | missed 2 of 2: `marilyn`, `marina` | missed 1 of 2: `emulation` |
+| `push` | missed 1 of 2: `boost` | missed 2 of 2: `búa`, `bú` | missed 2 of 2: `bối`, `búa` |
+| `async` | missed 1 of 1: `asean` | missed 1 of 1: `chảy a dì` | missed 1 of 1, 0 after correction: `asin` |
+| `await` | missed 1 of 1, 0 after correction: `away` | missed 1 of 1: `quay` | missed 1 of 1, 0 after correction: `away` |
+| `bug` | missed 1 of 1: `mất` | missed 1 of 1: `mất` | missed 1 of 1: `mất` |
+| `cache` | missed 1 of 1: `case` | missed 1 of 1: `case` | missed 1 of 1: `khe` |
+| `changelog` | missed 1 of 1: `trên log` | missed 1 of 1: `trên lớp` | missed 1 of 1: `chân lót` |
+| `checkpoint` | missed 1 of 1: `checkboy` | missed 1 of 1: `lu chết bôi` | missed 1 of 1: `chất bôi` |
+| `Clone` | missed 1 of 1: `loan garibald` | missed 1 of 1: `loan các rái bô` | missed 1 of 1: `lên` |
+| `conflict` | missed 1 of 1: `có có có có có có có có có có có có có c…` | missed 1 of 1: `công lý` | missed 1 of 1: `công việc` |
+| `coverage` | missed 1 of 1: `covid` | missed 1 of 1: `khu vực` | missed 1 of 1: `covid` |
+| `dark mode` | missed 1 of 1: `đốt mâu` | missed 1 of 1: `đốt mẫu` | missed 1 of 1: `đốt mau` |
+| `database` | missed 1 of 1: `natabay` | missed 1 of 1: `chỉ nên ta bay` | missed 1 of 1: `data bay` |
+| `Debug` | missed 1 of 1: `thì bắt` | missed 1 of 1: `khi bốc` | missed 1 of 1: `thì bất` |
+| `deploy` | missed 1 of 2: `deloitte` | missed 1 of 2: `điều lôi` | missed 1 of 2: `điều loi` |
+| `dropdown` | missed 1 of 1: `drop down` | missed 1 of 1: `rớt đau` | missed 1 of 1: `rúp đau` |
+| `dropout` | missed 1 of 1: `rockout` | missed 1 of 1: `rock ạo` | missed 1 of 1, 0 after correction: `drop out` |
+| `edge case` | missed 1 of 1: `sk` | missed 1 of 1: `xk` | missed 1 of 1: `xk` |
+| `embedding` | missed 1 of 1: `em biết định` | missed 1 of 1: `em biết đinh` | missed 1 of 1, 0 after correction: `em bedding` |
+| `file` | missed 1 of 4: `có có có có có có có có có có có có có c…` | missed 1 of 4: `filebunkett` | missed 1 of 4: `pha` |
+| `Fine-tune` | missed 1 of 1: `file tool` | missed 1 of 1: `phay thu hút` | missed 1 of 1: `file tôi` |
+| `flaky` | missed 1 of 1: `gaskey` | missed 1 of 1: `lát kỳ` | missed 1 of 1: `lasky` |
+| `GitHub Actions` | missed 1 of 1: `github action` | missed 1 of 1: `gích hoặc action` | missed 1 of 1: `kết thúc action` |
+| `join` | missed 1 of 1: `bị cho anh` | missed 1 of 1: `cho ăn` | missed 1 of 1: `cho anh` |
+| `key` | missed 1 of 1: `hãy subscribe cho kênh ghiền mì gõ để kh…` | missed 1 of 1: `phi` | missed 1 of 1: `kỳ` |
+| `learning rate` | missed 1 of 1: `golan ray` | missed 1 of 1: `gờ rừng rây` | missed 1 of 1: `lần ray` |
+| `lint` | missed 1 of 1: `link` | missed 1 of 1: `lin` | missed 1 of 1: `link` |
+| `main` | missed 1 of 2: `có có có có có có có có có có có có có c…` | missed 2 of 2: `mang`, `men` | ok |
+| `mock` | missed 1 of 1: `mốc` | missed 1 of 1: `mót` | missed 1 of 1: `mốt` |
+| `modal` | missed 1 of 1: `module` | missed 1 of 1: `mô đua` | missed 1 of 1: `module` |
+| `Model` | missed 1 of 1: `mua đồ` | missed 1 of 1, 0 after correction: `mô đồ` | missed 1 of 1: `mua đồ` |
+| `nginx` | missed 1 of 1: `ngit` | missed 1 of 1: `enrique` | missed 1 of 1: `android` |
+| `node_modules` | missed 1 of 1: `node module` | missed 1 of 1: `nốt modules` | missed 1 of 1: `node module` |
+| `npm run build` | missed 1 of 1: `nmbrunbuild` | missed 1 of 1: `nmp run bill` | missed 1 of 1: `nmb run view` |
+| `orders.csv` | missed 1 of 1: `order chấm csv` | missed 1 of 1: `order chấm sir vi` | missed 1 of 1: `order chấm csv` |
+| `package.json` | missed 1 of 1: `có có có có có có có có có có có có có c…` | missed 1 of 1: `filebunkett chấm titan` | missed 1 of 1: `bucket chấm jason` |
+| `Pipeline` | missed 1 of 1: `file lại` | missed 1 of 1: `khoai lang` | missed 1 of 1: `vai lai` |
+| `production` | ok | missed 2 of 2: `grab touch`, `redirection` | missed 1 of 2: `robloxon` |
+| `prompt` | missed 1 of 1: `rom` | missed 1 of 1: `rome` | missed 1 of 1: `rom` |
+| `pull request` | missed 1 of 1: `volly web` | missed 1 of 1: `body web` | missed 1 of 1: `google web` |
+| `React` | missed 1 of 1: `hãy subscribe cho kênh ghiền mì gõ để kh…` | missed 1 of 1: `người ác` | missed 1 of 1: `huyễn` |
+| `Rebase` | missed 1 of 1: `rebate` | missed 1 of 1: `vì vậy nhắn` | missed 1 of 1: `replay` |
+| `repo` | missed 1 of 1: `loan garibald` | missed 1 of 1: `loan các rái bô` | missed 1 of 1: `bible` |
+| `rollback` | missed 1 of 1: `roibart` | missed 1 of 1: `roi bát` | missed 1 of 1: `loi bác` |
+| `SQL` | missed 1 of 1: `siêu gần` | missed 1 of 1: `siêu buồn` | missed 1 of 1: `xuyên quần` |
+| `Tailwind` | missed 1 of 1: `theo quyền` | missed 1 of 1: `theo quyền` | missed 1 of 1: `theo nguyên` |
+| `type hint` | missed 1 of 1: `xin thaihin` | missed 1 of 1: `thai hinh` | missed 1 of 1: `thay hình` |
+| `TypeScript` | missed 1 of 1: `stylesuite` | missed 1 of 1: `style suýt` | missed 1 of 1: `style switch` |
+| `user` | missed 1 of 1: `vui sợ` | missed 1 of 1: `như sờ` | missed 1 of 1: `du sờ` |
+| `utils.py` | missed 1 of 1: `ut chấm by` | missed 1 of 1: `ưu thi chấm bài` | missed 1 of 1: `ut chấm py` |
+| `vector database` | missed 1 of 1: `vector ra bay` | missed 1 of 1: `fax to la bay` | missed 1 of 1: `vector ra bay` |
+| `.gitignore` | missed 1 of 1: `chấm getinnore` | missed 1 of 1: `chấm chít in nó` | ok |
+| `agent` | missed 1 of 1: `ai trên` | missed 1 of 1: `ai trình hãy` | ok |
+| `backend` | ok | missed 1 of 1: `bác em` | missed 1 of 1: `bác em` |
+| `Dockerfile` | ok | missed 1 of 1: `rốt cô pha do` | missed 1 of 1: `doc file` |
+| `docstring` | missed 1 of 1: `chấm string` | missed 1 of 1: `đóc truyền` | ok |
+| `endpoint` | ok | missed 1 of 1: `em voi` | missed 1 of 1: `emboy` |
+| `fetch_profile` | ok | missed 1 of 1: `vét rô phai` | missed 1 of 1: `fetchprofile` |
+| `get_user_data` | ok | missed 1 of 1: `ghét như sờ đa ta` | missed 1 of 1: `getdatasource` |
+| `git stash` | missed 1 of 1: `git start` | missed 1 of 1: `github tức tả` | ok |
+| `integration test` | missed 1 of 1: `interaction test` | ok | missed 1 of 1: `iteration test` |
+| `JavaScript` | ok | missed 1 of 1: `java suýt` | missed 1 of 1: `cha vào switch` |
+| `linter` | missed 1 of 1: `linker` | missed 1 of 1: `inter` | ok |
+| `memory leak` | missed 1 of 1: `memorylist` | missed 1 of 1: `memre list` | ok |
+| `OpenAPI` | ok | missed 1 of 1: `open api a` | missed 1 of 1: `oven abi` |
+| `overfitting` | missed 1 of 1: `overtit` | missed 1 of 1: `overexuyên tinh` | ok |
+| `pagination` | missed 1 of 1: `validation` | missed 1 of 1: `bao nhiêu natures` | ok |
+| `pandas` | missed 1 of 1: `mandap` | missed 1 of 1: `mandat` | ok |
+| `PostgreSQL` | ok | missed 1 of 1: `boscry seattle` | missed 1 of 1, 0 after correction: `postgre sql` |
+| `props` | missed 1 of 1: `block` | missed 1 of 1: `brook` | ok |
+| `query` | missed 1 of 1: `covery` | missed 1 of 1: `fa rì` | ok |
+| `Refactor` | missed 1 of 1, 0 after correction: `ray factor` | ok | missed 1 of 1, 0 after correction: `rồi factor` |
+| `stack trace` | missed 1 of 1: `startj` | missed 1 of 1: `status` | ok |
+| `State` | ok | missed 1 of 1: `stay` | missed 1 of 1: `sao` |
+| `timeout` | ok | missed 1 of 1, 0 after correction: `tham ao` | missed 1 of 1: `thả mao` |
+| `tool` | ok | missed 1 of 1: `tun` | missed 1 of 1: `tour` |
+| `code` | ok | missed 1 of 2: `walcott` | ok |
+| `component` | ok | missed 1 of 1, 0 after correction: `komponên` | ok |
+| `controller` | ok | missed 1 of 1: `quần cho lân` | ok |
+| `CSS` | ok | missed 1 of 1: `cns` | ok |
+| `Django` | ok | missed 1 of 1: `ngân di danh gô` | ok |
+| `GET` | ok | missed 1 of 1: `gates` | ok |
+| `import` | ok | missed 1 of 1: `em bót` | ok |
+| `index` | ok | missed 1 of 1: `thi minh đắc` | ok |
+| `layout` | ok | missed 1 of 1: `lay on` | ok |
+| `loading` | ok | missed 1 of 1: `lót đinh` | ok |
+| `localhost` | ok | missed 1 of 1: `lô cầu hốt` | ok |
+| `middleware` | ok | missed 1 of 1: `y đồ que` | ok |
+| `POST` | missed 1 of 1: `bot` | ok | ok |
+| `pull` | ok | missed 1 of 1: `walcott` | ok |
+| `Python` | ok | missed 1 of 1: `bảng bai hon` | ok |
+| `request` | ok | missed 1 of 1: `resort` | ok |
+| `SQLite` | ok | missed 1 of 1: `seattle lại` | ok |
+| `staging` | ok | missed 1 of 1: `status` | ok |
+| `token` | ok | missed 1 of 1: `tô kính` | ok |
+
+### Term correction
+
+Sound threshold 0.85.
+
+| Model | Term recall change (points) | Changes made | Clips better / worse |
+|---|---|---|---|
+| whisper-large-v3-turbo | +1.7 [+0.0, +4.3] | 2 | 2 / 0 |
+| phowhisper-medium | +2.5 [+0.0, +5.6] | 7 | 3 / 1 |
+| qwen3-asr-1.7b | +5.0 [+0.9, +10.1] | 9 | 6 / 1 |
+
+| Model | Term recall after | In glossary: before → after | WER change (points) | Terms fixed / broken | No-term clips made worse |
+|---|---|---|---|---|---|
+| whisper-large-v3-turbo | 41.3% [31.6%, 50.8%] | 38.7% [27.3%, 50.0%] → 41.3% [30.1%, 52.7%] | -0.2 [-0.6, +0.0] | 2 / 0 | 0 of 19 |
+| phowhisper-medium | 14.9% [8.9%, 21.3%] | 6.7% [1.4%, 12.7%] → 10.7% [4.2%, 17.8%] | -0.3 [-1.1, +0.5] | 3 / 0 | 1 of 19 |
+| qwen3-asr-1.7b | 45.5% [35.0%, 55.5%] | 36.0% [23.7%, 48.6%] → 44.0% [31.2%, 56.2%] | -0.9 [-2.0, +0.0] | 6 / 0 | 1 of 19 |
+
+Changes in clips that got worse:
+
+| Model | Sentence | Before | After | Rule |
+|---|---|---|---|---|
+| phowhisper-medium | 084 | `cơm mít` | `commit` | glossary |
+| qwen3-asr-1.7b | 084 | `cơm mít` | `commit` | glossary |
+
+### By speaker, before correction
+
+| Model | Speaker | WER | Term recall |
+|---|---|---|---|
+| whisper-large-v3-turbo | hei | 71.1% [17.5%, 175.2%] | 39.7% [29.6%, 49.6%] |
+| phowhisper-medium | hei | 29.2% [24.4%, 34.2%] | 12.4% [6.7%, 18.8%] |
+| qwen3-asr-1.7b | hei | 17.9% [14.3%, 21.3%] | 40.5% [30.7%, 50.8%] |
+
+### Memory and speed
+
+One clip at a time, greedy decoding.
+
+| Model | Licence | Device | Peak VRAM | Median time per clip | × real time |
+|---|---|---|---|---|---|
+| whisper-large-v3-turbo | MIT | NVIDIA GeForce RTX 4060 Laptop GPU | 1.85 GB | 198 ms | 19.1 |
+| phowhisper-medium | BSD-3-Clause | NVIDIA GeForce RTX 4060 Laptop GPU | 1.74 GB | 471 ms | 9.2 |
+| qwen3-asr-1.7b | Apache-2.0 | NVIDIA GeForce RTX 4060 Laptop GPU | 4.25 GB | 558 ms | 7.6 |
+
+### Second run: hei-louder
+
+| Model | Run | WER | Term recall | Change after correction (points) |
+|---|---|---|---|---|
+| whisper-large-v3-turbo | main run | 71.1% [17.5%, 175.2%] | 39.7% [29.6%, 49.6%] | +1.7 [+0.0, +4.3] |
+| whisper-large-v3-turbo | hei-louder | 20.0% [16.7%, 23.7%] | 42.1% [32.0%, 52.1%] | +1.7 [+0.0, +4.3] |
+| phowhisper-medium | main run | 29.2% [24.4%, 34.2%] | 12.4% [6.7%, 18.8%] | +2.5 [+0.0, +5.6] |
+| phowhisper-medium | hei-louder | 29.3% [24.3%, 34.4%] | 13.2% [7.5%, 19.6%] | +3.3 [+0.8, +6.9] |
+| qwen3-asr-1.7b | main run | 17.9% [14.3%, 21.3%] | 40.5% [30.7%, 50.8%] | +5.0 [+0.9, +10.1] |
+| qwen3-asr-1.7b | hei-louder | 17.2% [13.9%, 20.8%] | 38.8% [28.7%, 48.8%] | +4.1 [+0.8, +8.9] |
 
 <!-- results:end -->
+
+### Checks added after seeing the results
+
+These were not planned, so they only help to read the main numbers and do not replace them.
+
+- **Runaway output.** One endless repetition can dominate WER, so WER is also shown without it.
+- **Quiet recording.** The author's clips were quiet (speech near -35 dB of full scale, about 15 dB above
+  the background). `hei-louder` is the same recordings raised to a normal level with
+  [louder.py](../scripts/louder.py).
+- **Possible misreading.** In sentences 029, 047, 079 and 097 all three models agree on words that differ
+  from the script. The author still has to listen to them. They stay in the scores for now.
 
 ## 5. Failures and answer
 
@@ -115,6 +309,8 @@ python3 -m devspeech record --speaker s01
 .venv/bin/python -m devspeech run --out results/first
 python3 -m devspeech paper results/first
 ```
+
+For the louder copy: `scripts/louder.py`, a second `run --audio louder`, then `paper` with `--second`.
 
 The harm file came from `python3 -m devspeech harm fleurs.txt --out examples/harm-fleurs.json`, with one
 distinct sentence per line. Recordings and transcripts of a person stay on the author's computer until

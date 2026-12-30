@@ -1,6 +1,7 @@
 # Voice is personal data: never commit audio, speaker files or signed consent forms.
 /recordings/
 /synthetic/
+/louder/
 /consents/
 *.wav
 *.mp3

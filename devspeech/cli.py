@@ -130,7 +130,13 @@ def paper(args) -> None:
         result, tables = report.build(
             args.run, load_sentences(), load_glossary(args.glossary), harm["threshold"]
         )
-        text = report.fill(text, "results", report.paper_results(result, tables))
+        body = report.paper_results(result, tables)
+        if args.second:
+            second, _ = report.build(
+                args.second, load_sentences(), load_glossary(args.glossary), harm["threshold"]
+            )
+            body += "\n" + report.compare_runs(result, second, args.second.name)
+        text = report.fill(text, "results", body)
     args.paper.write_text(text, encoding="utf-8")
     print(f"Filled {args.paper}")
 
@@ -176,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
 
     command = add("paper", paper, "fill the technical report from saved results", glossary=True)
     command.add_argument("run", type=Path, nargs="?", help="a run on human speech")
+    command.add_argument("--second", type=Path, help="a run on a changed copy, to compare")
     command.add_argument("--harm", type=Path, default=HARM)
     command.add_argument("--paper", type=Path, default=PAPER)
 

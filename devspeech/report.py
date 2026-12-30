@@ -162,6 +162,18 @@ def build(run: Path, sentences, glossary, threshold: float = DEFAULT_THRESHOLD) 
         fixed = score_rows(fixed_rows, sentences, glossary)
         summary = summarise(raw, fixed, glossary, changes)
         summary["terms"] = missed_terms(rows, sentences, raw, fixed)
+        summary["runaway"] = [
+            {"speaker": s.speaker, "id": s.sentence_id, "errors": s.errors}
+            for row, s in zip(rows, raw, strict=True)
+            if len(canonical(row["text"])) > 2 * s.words
+        ]
+        summary["wer_without_runaway"] = wer(
+            [
+                s
+                for row, s in zip(rows, raw, strict=True)
+                if len(canonical(row["text"])) <= 2 * s.words
+            ]
+        )
         result["models"][model["name"]] = summary
     return result, _markdown(result, meta)
 
@@ -188,6 +200,7 @@ def _count(estimate: Estimate | None) -> str:
 
 
 def _code(text: str) -> str:
+    text = text if len(text) <= 40 else text[:40] + "…"
     return f"`{text}`" if text else "(nothing)"
 
 
@@ -269,6 +282,14 @@ def _markdown(result: dict, meta: dict) -> str:
             for name, m in models.items()
         ],
     )
+    for name, m in models.items():
+        if m["runaway"]:
+            clips = ", ".join(f"{r['id']} ({r['errors']} errors)" for r in m["runaway"])
+            lines += [
+                f"**{name} ran away** on sentence {clips}: the output is more than twice "
+                f"as long as what was said. Without it, WER is {_percent(m['wer_without_runaway'])}.",
+                "",
+            ]
     lines += ["## Which terms go wrong, before correction", ""]
     groups = [("All terms", "term_recall"), ("One word", "term_recall_one_word"),
               ("Several words", "term_recall_several_words"),
@@ -394,3 +415,22 @@ def paper_results(result: dict, markdown: str) -> str:
         raise ValueError("this run is synthetic speech; the technical report takes human speech")
     body = markdown.split("\n", 1)[1]  # drop the title
     return re.sub(r"^## ", "### ", body, flags=re.MULTILINE)
+
+
+def compare_runs(first: dict, second: dict, name: str) -> str:
+    """The same measures for a second run on a changed copy of the same recordings."""
+    rows = []
+    for model, m in first["models"].items():
+        other = second["models"][model]
+        for label, x in (("main run", m), (name, other)):
+            rows.append(
+                [
+                    model,
+                    label,
+                    _percent(x["raw"]["wer"]),
+                    _percent(x["raw"]["term_recall"]),
+                    _points(x["correction"]["term_recall_change"]),
+                ]
+            )
+    head = ["Model", "Run", "WER", "Term recall", "Change after correction (points)"]
+    return "\n".join([f"### Second run: {name}", "", *_table(head, rows)]).rstrip()

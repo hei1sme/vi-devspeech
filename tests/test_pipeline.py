@@ -111,6 +111,9 @@ def test_technical_report_takes_human_speech_only(tmp_path):
         assert main(["paper", str(tmp_path / "human"), "--paper", str(paper)]) == 0
     filled = paper.read_text(encoding="utf-8")
     assert "Not measured yet" not in filled
+    human = str(tmp_path / "human")
+    assert main(["paper", human, "--second", human, "--paper", str(paper)]) == 0
+    assert "### Second run: human" in paper.read_text(encoding="utf-8")
     assert filled.count("### Which terms go wrong") == 1
     assert "one speaker only" in filled
     assert "## 6. Limits" in filled
@@ -131,3 +134,15 @@ def test_harm_saves_every_change(tmp_path):
     saved = json.loads(out.read_text(encoding="utf-8"))
     assert (saved["lines"], saved["changed"]) == (2, 1)
     assert saved["changes"] == [{"before": "com mít", "after": "commit", "rule": "glossary"}]
+
+
+def test_runaway_output_is_named_and_wer_is_also_shown_without_it(tmp_path):
+    make_run(tmp_path, [{"speaker": "hei", "split": "test"}])
+    rows = [json.loads(line) for line in (tmp_path / "fake.jsonl").read_text("utf-8").splitlines()]
+    for row in rows:
+        row["text"] = "có " * 400 if row["id"] == "022" else row["text"]
+    write_jsonl(tmp_path / "fake.jsonl", rows)
+    main(["report", str(tmp_path)])
+    text = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert "**fake ran away** on sentence 022" in text
+    assert "có " * 20 not in text

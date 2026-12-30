@@ -426,6 +426,14 @@
             "trên blog": 2
           }
         }
+      },
+      "runaway": [],
+      "wer_without_runaway": {
+        "value": 0.10888888888888888,
+        "low": 0.053418803418803416,
+        "high": 0.18061674008810572,
+        "numerator": 49,
+        "denominator": 450
       }
     },
     "phowhisper-medium": {
@@ -882,6 +890,14 @@
             "trên blog": 2
           }
         }
+      },
+      "runaway": [],
+      "wer_without_runaway": {
+        "value": 0.19555555555555557,
+        "low": 0.1115702479338843,
+        "high": 0.2785388127853881,
+        "numerator": 88,
+        "denominator": 450
       }
     },
     "qwen3-asr-1.7b": {
@@ -1304,6 +1320,14 @@
             "chainsaw": 1
           }
         }
+      },
+      "runaway": [],
+      "wer_without_runaway": {
+        "value": 0.08222222222222222,
+        "low": 0.023474178403755867,
+        "high": 0.17117117117117117,
+        "numerator": 37,
+        "denominator": 450
       }
     }
   }

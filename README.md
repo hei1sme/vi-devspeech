@@ -13,7 +13,7 @@ The research question:
 > them with your own glossary help without harming other text?**
 
 The answer will be in the [technical report](docs/technical-report.md). Its method and decision rules were
-written before any human recording; its results are still open.
+written before any human recording.
 
 This repository contains:
 
@@ -27,15 +27,16 @@ It is not a dictation app. It is meant to be useful to people who build one.
 
 ## Status
 
-**Version 0.1. There are no results on human speech yet.**
+**Version 0.1. First results, on one speaker (the author), are in the
+[technical report](docs/technical-report.md). They are preliminary.**
 
 | Part | State |
 |---|---|
 | Sentences, conventions, glossary | Written. Not yet reviewed by a second Vietnamese developer |
 | Recording page, scoring, model runner, correction, tests | Working |
 | Synthetic speech, to test the pipeline | Done, see [docs/synthetic-run.md](docs/synthetic-run.md). Not a benchmark result |
-| Recordings of a person | Not started |
-| [Technical report](docs/technical-report.md) | Question, method and harm check on ordinary text are in. Results on speech wait for recordings |
+| Recordings | One speaker, 80 test sentences. The audio is private and not in this repository |
+| [Technical report](docs/technical-report.md) | Tables are filled. The discussion is still to be written |
 | Volunteers | Blocked until the [consent form](docs/consent-vi.md) and [legal questions](docs/legal-notes.md) are reviewed |
 
 ## Quick start
@@ -117,7 +118,7 @@ line: `python3 -m devspeech harm my-text.txt`.
 
 - **Read speech, not real dictation.** People hesitate and restart when they think aloud. These
   sentences are read from a screen, so real use is likely harder.
-- **One speaker is one speaker.** The first results will describe the author's voice only. Reports say
+- **One speaker is one speaker.** The first results describe the author's voice only. Reports say
   so, and their intervals do not cover other people, accents or microphones.
 - **80 test sentences are few.** Small differences between models will not be clear.
 - **A right transcript is not a right action.** A later version could measure whether the agent does
