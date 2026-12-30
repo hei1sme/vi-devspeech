@@ -1,3 +1,5 @@
+![vi-devspeech: the spoken word commit is written as comic, con mít and con bit](docs/cover.png)
+
 # vi-devspeech
 
 Developers in Vietnam often dictate to coding agents in Vietnamese mixed with English:
