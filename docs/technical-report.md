@@ -86,11 +86,11 @@ Test split only. Clips scored: whisper-large-v3-turbo 80, phowhisper-medium 80, 
 
 | Model | WER | Term recall | Term recall, spaces ignored | WER, no-term sentences |
 |---|---|---|---|---|
-| whisper-large-v3-turbo | 71.1% [17.5%, 175.2%] | 39.7% [29.6%, 49.6%] | 40.5% [30.3%, 50.4%] | 10.6% [6.3%, 15.4%] |
-| phowhisper-medium | 29.2% [24.4%, 34.2%] | 12.4% [6.7%, 18.8%] | 13.2% [7.4%, 19.6%] | 8.2% [4.4%, 13.4%] |
-| qwen3-asr-1.7b | 17.9% [14.3%, 21.3%] | 40.5% [30.7%, 50.8%] | 43.8% [33.3%, 53.8%] | 8.2% [3.4%, 13.4%] |
+| whisper-large-v3-turbo | 70.8% [17.2%, 175.3%] | 38.8% [28.7%, 48.4%] | 39.7% [29.2%, 49.6%] | 9.7% [5.3%, 14.7%] |
+| phowhisper-medium | 28.4% [23.6%, 33.3%] | 12.4% [6.7%, 18.8%] | 13.2% [7.4%, 19.6%] | 7.2% [3.5%, 12.6%] |
+| qwen3-asr-1.7b | 18.0% [14.1%, 21.7%] | 39.7% [29.9%, 50.0%] | 43.0% [32.8%, 53.1%] | 7.2% [2.7%, 12.4%] |
 
-**whisper-large-v3-turbo ran away** on sentence 022 (443 errors): the output is more than twice as long as what was said. Without it, WER is 20.7% [16.6%, 25.4%].
+**whisper-large-v3-turbo ran away** on sentence 022 (443 errors): the output is more than twice as long as what was said. Without it, WER is 20.4% [16.3%, 24.8%].
 
 ### Which terms go wrong, before correction
 
@@ -98,15 +98,15 @@ Terms found / terms said.
 
 | Group | whisper-large-v3-turbo | phowhisper-medium | qwen3-asr-1.7b |
 |---|---|---|---|
-| All terms | 48 / 121 (40%) | 15 / 121 (12%) | 49 / 121 (40%) |
-| One word | 47 / 108 (44%) | 13 / 108 (12%) | 45 / 108 (42%) |
+| All terms | 47 / 121 (39%) | 15 / 121 (12%) | 48 / 121 (40%) |
+| One word | 46 / 108 (43%) | 13 / 108 (12%) | 44 / 108 (41%) |
 | Several words | 1 / 13 (8%) | 2 / 13 (15%) | 4 / 13 (31%) |
-| In the glossary | 29 / 75 (39%) | 5 / 75 (7%) | 27 / 75 (36%) |
-| Not in the glossary | 19 / 46 (41%) | 10 / 46 (22%) | 22 / 46 (48%) |
+| In the glossary | 28 / 75 (37%) | 5 / 75 (7%) | 27 / 75 (36%) |
+| Not in the glossary | 19 / 46 (41%) | 10 / 46 (22%) | 21 / 46 (46%) |
 | Kind: command | 0 / 2 (0%) | 0 / 2 (0%) | 1 / 2 (50%) |
 | Kind: file | 1 / 6 (17%) | 0 / 6 (0%) | 1 / 6 (17%) |
 | Kind: name | 2 / 2 (100%) | 0 / 2 (0%) | 0 / 2 (0%) |
-| Kind: word | 45 / 111 (41%) | 15 / 111 (14%) | 47 / 111 (42%) |
+| Kind: word | 44 / 111 (40%) | 15 / 111 (14%) | 46 / 111 (41%) |
 
 Every term that at least one model missed, most missed first, with what was written instead (the alignment is approximate). Each term is said only a few times, so this is a list of errors, not a ranking of difficulty.
 
@@ -120,6 +120,7 @@ Every term that at least one model missed, most missed first, with what was writ
 | `push` | missed 1 of 2: `boost` | missed 2 of 2: `búa`, `bú` | missed 2 of 2: `bối`, `búa` |
 | `async` | missed 1 of 1: `asean` | missed 1 of 1: `chảy a dì` | missed 1 of 1, 0 after correction: `asin` |
 | `await` | missed 1 of 1, 0 after correction: `away` | missed 1 of 1: `quay` | missed 1 of 1, 0 after correction: `away` |
+| `backend` | missed 1 of 1: `bác em` | missed 1 of 1: `bắt em` | missed 1 of 1: `bác em` |
 | `bug` | missed 1 of 1: `mất` | missed 1 of 1: `mất` | missed 1 of 1: `mất` |
 | `cache` | missed 1 of 1: `case` | missed 1 of 1: `case` | missed 1 of 1: `khe` |
 | `changelog` | missed 1 of 1: `trên log` | missed 1 of 1: `trên lớp` | missed 1 of 1: `chân lót` |
@@ -131,6 +132,7 @@ Every term that at least one model missed, most missed first, with what was writ
 | `database` | missed 1 of 1: `natabay` | missed 1 of 1: `chỉ nên ta bay` | missed 1 of 1: `data bay` |
 | `Debug` | missed 1 of 1: `thì bắt` | missed 1 of 1: `khi bốc` | missed 1 of 1: `thì bất` |
 | `deploy` | missed 1 of 2: `deloitte` | missed 1 of 2: `điều lôi` | missed 1 of 2: `điều loi` |
+| `docstring` | missed 1 of 1: `dotstring` | missed 1 of 1: `rock tranh` | missed 1 of 1: `chấm string` |
 | `dropdown` | missed 1 of 1: `drop down` | missed 1 of 1: `rớt đau` | missed 1 of 1: `rúp đau` |
 | `dropout` | missed 1 of 1: `rockout` | missed 1 of 1: `rock ạo` | missed 1 of 1, 0 after correction: `drop out` |
 | `edge case` | missed 1 of 1: `sk` | missed 1 of 1: `xk` | missed 1 of 1: `xk` |
@@ -162,16 +164,14 @@ Every term that at least one model missed, most missed first, with what was writ
 | `rollback` | missed 1 of 1: `roibart` | missed 1 of 1: `roi bát` | missed 1 of 1: `loi bác` |
 | `SQL` | missed 1 of 1: `siêu gần` | missed 1 of 1: `siêu buồn` | missed 1 of 1: `xuyên quần` |
 | `Tailwind` | missed 1 of 1: `theo quyền` | missed 1 of 1: `theo quyền` | missed 1 of 1: `theo nguyên` |
-| `type hint` | missed 1 of 1: `xin thaihin` | missed 1 of 1: `thai hinh` | missed 1 of 1: `thay hình` |
+| `type hint` | missed 1 of 1: `thai hiên` | missed 1 of 1: `thai hinh` | missed 1 of 1: `thay phiên` |
 | `TypeScript` | missed 1 of 1: `stylesuite` | missed 1 of 1: `style suýt` | missed 1 of 1: `style switch` |
 | `user` | missed 1 of 1: `vui sợ` | missed 1 of 1: `như sờ` | missed 1 of 1: `du sờ` |
-| `utils.py` | missed 1 of 1: `ut chấm by` | missed 1 of 1: `ưu thi chấm bài` | missed 1 of 1: `ut chấm py` |
+| `utils.py` | missed 1 of 1: `ot chấm by` | missed 1 of 1: `oi thi chấm bài` | missed 1 of 1: `ut bài` |
 | `vector database` | missed 1 of 1: `vector ra bay` | missed 1 of 1: `fax to la bay` | missed 1 of 1: `vector ra bay` |
 | `.gitignore` | missed 1 of 1: `chấm getinnore` | missed 1 of 1: `chấm chít in nó` | ok |
 | `agent` | missed 1 of 1: `ai trên` | missed 1 of 1: `ai trình hãy` | ok |
-| `backend` | ok | missed 1 of 1: `bác em` | missed 1 of 1: `bác em` |
 | `Dockerfile` | ok | missed 1 of 1: `rốt cô pha do` | missed 1 of 1: `doc file` |
-| `docstring` | missed 1 of 1: `chấm string` | missed 1 of 1: `đóc truyền` | ok |
 | `endpoint` | ok | missed 1 of 1: `em voi` | missed 1 of 1: `emboy` |
 | `fetch_profile` | ok | missed 1 of 1: `vét rô phai` | missed 1 of 1: `fetchprofile` |
 | `get_user_data` | ok | missed 1 of 1: `ghét như sờ đa ta` | missed 1 of 1: `getdatasource` |
@@ -182,7 +182,7 @@ Every term that at least one model missed, most missed first, with what was writ
 | `memory leak` | missed 1 of 1: `memorylist` | missed 1 of 1: `memre list` | ok |
 | `OpenAPI` | ok | missed 1 of 1: `open api a` | missed 1 of 1: `oven abi` |
 | `overfitting` | missed 1 of 1: `overtit` | missed 1 of 1: `overexuyên tinh` | ok |
-| `pagination` | missed 1 of 1: `validation` | missed 1 of 1: `bao nhiêu natures` | ok |
+| `pagination` | missed 1 of 1: `valination` | missed 1 of 1: `navigation` | ok |
 | `pandas` | missed 1 of 1: `mandap` | missed 1 of 1: `mandat` | ok |
 | `PostgreSQL` | ok | missed 1 of 1: `boscry seattle` | missed 1 of 1, 0 after correction: `postgre sql` |
 | `props` | missed 1 of 1: `block` | missed 1 of 1: `brook` | ok |
@@ -224,9 +224,9 @@ Sound threshold 0.85.
 
 | Model | Term recall after | In glossary: before → after | WER change (points) | Terms fixed / broken | No-term clips made worse |
 |---|---|---|---|---|---|
-| whisper-large-v3-turbo | 41.3% [31.6%, 50.8%] | 38.7% [27.3%, 50.0%] → 41.3% [30.1%, 52.7%] | -0.2 [-0.6, +0.0] | 2 / 0 | 0 of 19 |
+| whisper-large-v3-turbo | 40.5% [30.4%, 49.6%] | 37.3% [26.2%, 48.6%] → 40.0% [28.8%, 51.4%] | -0.2 [-0.6, +0.0] | 2 / 0 | 0 of 19 |
 | phowhisper-medium | 14.9% [8.9%, 21.3%] | 6.7% [1.4%, 12.7%] → 10.7% [4.2%, 17.8%] | -0.3 [-1.1, +0.5] | 3 / 0 | 1 of 19 |
-| qwen3-asr-1.7b | 45.5% [35.0%, 55.5%] | 36.0% [23.7%, 48.6%] → 44.0% [31.2%, 56.2%] | -0.9 [-2.0, +0.0] | 6 / 0 | 1 of 19 |
+| qwen3-asr-1.7b | 44.6% [34.2%, 54.8%] | 36.0% [23.7%, 48.6%] → 44.0% [31.2%, 56.2%] | -0.9 [-2.0, +0.0] | 6 / 0 | 1 of 19 |
 
 Changes in clips that got worse:
 
@@ -239,9 +239,9 @@ Changes in clips that got worse:
 
 | Model | Speaker | WER | Term recall |
 |---|---|---|---|
-| whisper-large-v3-turbo | hei | 71.1% [17.5%, 175.2%] | 39.7% [29.6%, 49.6%] |
-| phowhisper-medium | hei | 29.2% [24.4%, 34.2%] | 12.4% [6.7%, 18.8%] |
-| qwen3-asr-1.7b | hei | 17.9% [14.3%, 21.3%] | 40.5% [30.7%, 50.8%] |
+| whisper-large-v3-turbo | hei | 70.8% [17.2%, 175.3%] | 38.8% [28.7%, 48.4%] |
+| phowhisper-medium | hei | 28.4% [23.6%, 33.3%] | 12.4% [6.7%, 18.8%] |
+| qwen3-asr-1.7b | hei | 18.0% [14.1%, 21.7%] | 39.7% [29.9%, 50.0%] |
 
 ### Memory and speed
 
@@ -249,20 +249,20 @@ One clip at a time, greedy decoding.
 
 | Model | Licence | Device | Peak VRAM | Median time per clip | × real time |
 |---|---|---|---|---|---|
-| whisper-large-v3-turbo | MIT | NVIDIA GeForce RTX 4060 Laptop GPU | 1.85 GB | 198 ms | 19.1 |
-| phowhisper-medium | BSD-3-Clause | NVIDIA GeForce RTX 4060 Laptop GPU | 1.74 GB | 471 ms | 9.2 |
-| qwen3-asr-1.7b | Apache-2.0 | NVIDIA GeForce RTX 4060 Laptop GPU | 4.25 GB | 558 ms | 7.6 |
+| whisper-large-v3-turbo | MIT | NVIDIA GeForce RTX 4060 Laptop GPU | 1.85 GB | 210 ms | 18.2 |
+| phowhisper-medium | BSD-3-Clause | NVIDIA GeForce RTX 4060 Laptop GPU | 1.74 GB | 502 ms | 8.7 |
+| qwen3-asr-1.7b | Apache-2.0 | NVIDIA GeForce RTX 4060 Laptop GPU | 4.25 GB | 544 ms | 7.8 |
 
 ### Second run: hei-louder
 
 | Model | Run | WER | Term recall | Change after correction (points) |
 |---|---|---|---|---|
-| whisper-large-v3-turbo | main run | 71.1% [17.5%, 175.2%] | 39.7% [29.6%, 49.6%] | +1.7 [+0.0, +4.3] |
-| whisper-large-v3-turbo | hei-louder | 20.0% [16.7%, 23.7%] | 42.1% [32.0%, 52.1%] | +1.7 [+0.0, +4.3] |
-| phowhisper-medium | main run | 29.2% [24.4%, 34.2%] | 12.4% [6.7%, 18.8%] | +2.5 [+0.0, +5.6] |
-| phowhisper-medium | hei-louder | 29.3% [24.3%, 34.4%] | 13.2% [7.5%, 19.6%] | +3.3 [+0.8, +6.9] |
-| qwen3-asr-1.7b | main run | 17.9% [14.3%, 21.3%] | 40.5% [30.7%, 50.8%] | +5.0 [+0.9, +10.1] |
-| qwen3-asr-1.7b | hei-louder | 17.2% [13.9%, 20.8%] | 38.8% [28.7%, 48.8%] | +4.1 [+0.8, +8.9] |
+| whisper-large-v3-turbo | main run | 70.8% [17.2%, 175.3%] | 38.8% [28.7%, 48.4%] | +1.7 [+0.0, +4.3] |
+| whisper-large-v3-turbo | hei-louder | 19.9% [16.7%, 23.5%] | 40.5% [30.3%, 50.8%] | +1.7 [+0.0, +4.3] |
+| phowhisper-medium | main run | 28.4% [23.6%, 33.3%] | 12.4% [6.7%, 18.8%] | +2.5 [+0.0, +5.6] |
+| phowhisper-medium | hei-louder | 28.5% [23.6%, 33.6%] | 13.2% [7.5%, 19.6%] | +3.3 [+0.8, +6.9] |
+| qwen3-asr-1.7b | main run | 18.0% [14.1%, 21.7%] | 39.7% [29.9%, 50.0%] | +5.0 [+0.9, +10.1] |
+| qwen3-asr-1.7b | hei-louder | 17.6% [14.0%, 21.6%] | 38.0% [28.3%, 48.1%] | +4.1 [+0.8, +8.9] |
 
 <!-- results:end -->
 
@@ -274,8 +274,12 @@ These were not planned, so they only help to read the main numbers and do not re
 - **Quiet recording.** The author's clips were quiet (speech near -35 dB of full scale, about 15 dB above
   the background). `hei-louder` is the same recordings raised to a normal level with
   [louder.py](../scripts/louder.py).
-- **Possible misreading.** In sentences 029, 047, 079 and 097 all three models agree on words that differ
-  from the script. The author still has to listen to them. They stay in the scores for now.
+- **Four sentences were recorded again.** In 029, 047, 079 and 097 all three models had agreed on words
+  that differ from the script, so the author recorded these four again before the run shown here. This was
+  decided after seeing transcripts, because of ordinary Vietnamese words and not because of missed terms.
+  Whisper and Qwen each found one term fewer than in the first run, PhoWhisper the same number, and no
+  answer under the rules in section 1 changed. In 047 all three models still write "21" for "20 mục", so
+  that error is counted.
 
 ## 5. Failures and answer
 
