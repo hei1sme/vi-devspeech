@@ -18,7 +18,15 @@ from devspeech.score import (
     wer_change,
     written_instead,
 )
-from devspeech.text import canonical
+from devspeech.text import canonical, is_vietnamese_syllable
+
+ERROR_KINDS = {
+    "vietnamese": "Only possible Vietnamese syllables",
+    "other": "Something else, often another English word",
+    "spacing": "Right letters, wrong spacing",
+    "nothing": "Nothing",
+    "runaway": "Lost in runaway output",
+}
 
 
 def select(rows: list[dict], sentences: dict[str, Sentence], speakers: dict, split: str):
@@ -75,6 +83,36 @@ def missed_terms(rows, sentences, raw: list[ClipScore], fixed: list[ClipScore]) 
     return table
 
 
+def runs_away(row: dict, score: ClipScore) -> bool:
+    return len(canonical(row["text"])) > 2 * score.words
+
+
+def misses(rows, sentences, raw: list[ClipScore]) -> dict[tuple, str]:
+    """Every missed term, as (speaker, sentence, position, term), with the kind of error."""
+    found = {}
+    for row, score in zip(rows, raw, strict=True):
+        written = written_instead(sentences[row["id"]], row["text"])
+        for position, ((term, hit, _), words) in enumerate(zip(score.hits, written, strict=True)):
+            if hit:
+                continue
+            if runs_away(row, score):
+                kind = "runaway"
+            elif not words:
+                kind = "nothing"
+            elif words.replace(" ", "") == "".join(canonical(term.text)):
+                kind = "spacing"
+            elif all(is_vietnamese_syllable(word) for word in words.split()):
+                kind = "vietnamese"
+            else:
+                kind = "other"
+            found[score.speaker, score.sentence_id, position, term.text] = kind
+    return found
+
+
+def _letters(term) -> int:
+    return len("".join(canonical(term.text)))
+
+
 def summarise(
     raw: list[ClipScore],
     fixed: list[ClipScore],
@@ -108,6 +146,9 @@ def summarise(
             },
             "term_recall_one_word": term_recall(scores, keep=lambda t: " " not in t.text),
             "term_recall_several_words": term_recall(scores, keep=lambda t: " " in t.text),
+            "term_recall_up_to_4_letters": term_recall(scores, keep=lambda t: _letters(t) <= 4),
+            "term_recall_5_to_7_letters": term_recall(scores, keep=lambda t: 5 <= _letters(t) <= 7),
+            "term_recall_8_letters_or_more": term_recall(scores, keep=lambda t: _letters(t) >= 8),
             "wer_without_terms": wer([s for s in scores if not s.has_terms]),
         }
 
@@ -152,6 +193,7 @@ def build(run: Path, sentences, glossary, threshold: float = DEFAULT_THRESHOLD) 
     meta = json.loads((run / "meta.json").read_text(encoding="utf-8"))
     speakers = {s["speaker"]: s for s in meta["speakers"]}
     result = {"synthetic": meta["synthetic"], "threshold": threshold, "models": {}}
+    missed = []
     for model in meta["models"]:
         rows = read_jsonl(run / f"{model['name']}.jsonl")
         rows = select(rows, sentences, speakers, "test")
@@ -162,19 +204,20 @@ def build(run: Path, sentences, glossary, threshold: float = DEFAULT_THRESHOLD) 
         fixed = score_rows(fixed_rows, sentences, glossary)
         summary = summarise(raw, fixed, glossary, changes)
         summary["terms"] = missed_terms(rows, sentences, raw, fixed)
+        missed.append(misses(rows, sentences, raw))
+        summary["error_kinds"] = Counter(missed[-1].values())
         summary["runaway"] = [
             {"speaker": s.speaker, "id": s.sentence_id, "errors": s.errors}
             for row, s in zip(rows, raw, strict=True)
-            if len(canonical(row["text"])) > 2 * s.words
+            if runs_away(row, s)
         ]
         summary["wer_without_runaway"] = wer(
-            [
-                s
-                for row, s in zip(rows, raw, strict=True)
-                if len(canonical(row["text"])) <= 2 * s.words
-            ]
+            [s for row, s in zip(rows, raw, strict=True) if not runs_away(row, s)]
         )
         result["models"][model["name"]] = summary
+    result["missed_by_every_model"] = [
+        key[-1] for key in missed[0] if all(key in other for other in missed)
+    ]
     return result, _markdown(result, meta)
 
 
@@ -295,7 +338,10 @@ def _markdown(result: dict, meta: dict) -> str:
     groups = [("All terms", "term_recall"), ("One word", "term_recall_one_word"),
               ("Several words", "term_recall_several_words"),
               ("In the glossary", "term_recall_in_glossary"),
-              ("Not in the glossary", "term_recall_not_in_glossary")]  # fmt: skip
+              ("Not in the glossary", "term_recall_not_in_glossary"),
+              ("Up to 4 letters", "term_recall_up_to_4_letters"),
+              ("5 to 7 letters", "term_recall_5_to_7_letters"),
+              ("8 letters or more", "term_recall_8_letters_or_more")]  # fmt: skip
     kinds = sorted({kind for m in models.values() for kind in m["raw"]["term_recall_by_kind"]})
     lines += ["Terms found / terms said.", ""]
     lines += _table(
@@ -307,6 +353,22 @@ def _markdown(result: dict, meta: dict) -> str:
             for kind in kinds
         ],
     )
+    lines += ["What the models wrote for the terms they missed:", ""]
+    lines += _table(
+        ["Written instead", *models],
+        [
+            [label, *(m["error_kinds"].get(kind, 0) for m in models.values())]
+            for kind, label in ERROR_KINDS.items()
+            if any(m["error_kinds"].get(kind) for m in models.values())
+        ],
+    )
+    if len(models) > 1:
+        shared = Counter(term.lower() for term in result["missed_by_every_model"])
+        lines += [
+            f"**Missed by every model: {shared.total()}** of the terms said. "
+            + ", ".join(_code(t) + (f" ×{n}" if n > 1 else "") for t, n in sorted(shared.items())),
+            "",
+        ]
     lines += [
         "Every term that at least one model missed, most missed first, with what was written "
         "instead (the alignment is approximate). Each term is said only a few times, so this is a "

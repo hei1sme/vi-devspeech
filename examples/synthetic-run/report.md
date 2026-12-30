@@ -26,8 +26,21 @@ Terms found / terms said.
 | Several words | 6 / 10 (60%) | 2 / 10 (20%) | 9 / 10 (90%) |
 | In the glossary | 33 / 46 (72%) | 16 / 46 (35%) | 35 / 46 (76%) |
 | Not in the glossary | 12 / 18 (67%) | 7 / 18 (39%) | 14 / 18 (78%) |
+| Up to 4 letters | 12 / 14 (86%) | 7 / 14 (50%) | 12 / 14 (86%) |
+| 5 to 7 letters | 11 / 20 (55%) | 7 / 20 (35%) | 14 / 20 (70%) |
+| 8 letters or more | 22 / 30 (73%) | 9 / 30 (30%) | 23 / 30 (77%) |
 | Kind: command | 0 / 2 (0%) | 0 / 2 (0%) | 2 / 2 (100%) |
 | Kind: word | 45 / 62 (73%) | 23 / 62 (37%) | 47 / 62 (76%) |
+
+What the models wrote for the terms they missed:
+
+| Written instead | whisper-large-v3-turbo | phowhisper-medium | qwen3-asr-1.7b |
+|---|---|---|---|
+| Only possible Vietnamese syllables | 3 | 6 | 5 |
+| Something else, often another English word | 14 | 34 | 7 |
+| Right letters, wrong spacing | 2 | 1 | 3 |
+
+**Missed by every model: 13** of the terms said. `backend`, `changelog` ×2, `django` ×2, `javascript`, `lint` ×2, `openapi` ×2, `pipeline`, `stack trace`, `state`
 
 Every term that at least one model missed, most missed first, with what was written instead (the alignment is approximate). Each term is said only a few times, so this is a list of errors, not a ranking of difficulty.
 

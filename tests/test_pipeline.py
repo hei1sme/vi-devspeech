@@ -146,3 +146,12 @@ def test_runaway_output_is_named_and_wer_is_also_shown_without_it(tmp_path):
     text = (tmp_path / "report.md").read_text(encoding="utf-8")
     assert "**fake ran away** on sentence 022" in text
     assert "có " * 20 not in text
+
+
+def test_report_names_the_kind_of_error(tmp_path):
+    make_run(tmp_path, [{"speaker": "hei", "split": "test"}])
+    main(["report", str(tmp_path)])
+    result = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    # Both "commit" were written as "com mít", which could be Vietnamese.
+    assert result["models"]["fake"]["error_kinds"] == {"vietnamese": 2}
+    assert [term.lower() for term in result["missed_by_every_model"]] == ["commit"] * 2

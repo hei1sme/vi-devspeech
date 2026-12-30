@@ -103,10 +103,24 @@ Terms found / terms said.
 | Several words | 1 / 13 (8%) | 2 / 13 (15%) | 4 / 13 (31%) |
 | In the glossary | 28 / 75 (37%) | 5 / 75 (7%) | 27 / 75 (36%) |
 | Not in the glossary | 19 / 46 (41%) | 10 / 46 (22%) | 21 / 46 (46%) |
+| Up to 4 letters | 16 / 31 (52%) | 7 / 31 (23%) | 15 / 31 (48%) |
+| 5 to 7 letters | 18 / 42 (43%) | 5 / 42 (12%) | 20 / 42 (48%) |
+| 8 letters or more | 13 / 48 (27%) | 3 / 48 (6%) | 13 / 48 (27%) |
 | Kind: command | 0 / 2 (0%) | 0 / 2 (0%) | 1 / 2 (50%) |
 | Kind: file | 1 / 6 (17%) | 0 / 6 (0%) | 1 / 6 (17%) |
 | Kind: name | 2 / 2 (100%) | 0 / 2 (0%) | 0 / 2 (0%) |
 | Kind: word | 44 / 111 (40%) | 15 / 111 (14%) | 46 / 111 (41%) |
+
+What the models wrote for the terms they missed:
+
+| Written instead | whisper-large-v3-turbo | phowhisper-medium | qwen3-asr-1.7b |
+|---|---|---|---|
+| Only possible Vietnamese syllables | 17 | 65 | 34 |
+| Something else, often another English word | 52 | 41 | 35 |
+| Right letters, wrong spacing | 1 | 0 | 4 |
+| Lost in runaway output | 4 | 0 | 0 |
+
+**Missed by every model: 57** of the terms said. `async`, `await`, `backend`, `bug`, `cache`, `changelog`, `checkpoint`, `clone`, `commit` ×2, `conflict`, `coverage`, `dark mode`, `database`, `debug`, `deploy`, `docstring`, `dropdown`, `dropout`, `edge case`, `embedding`, `epoch` ×2, `fine-tune`, `flaky`, `github actions`, `join`, `key`, `learning rate`, `lint`, `migration`, `mock`, `modal`, `model`, `nginx`, `node_modules`, `npm run build`, `null` ×2, `orders.csv`, `package.json`, `pipeline`, `prompt`, `pull request`, `push`, `react`, `rebase`, `repo`, `rollback`, `sql`, `tailwind`, `test`, `type hint`, `typescript`, `user`, `utils.py`, `vector database`
 
 Every term that at least one model missed, most missed first, with what was written instead (the alignment is approximate). Each term is said only a few times, so this is a list of errors, not a ranking of difficulty.
 
@@ -274,6 +288,8 @@ These were not planned, so they only help to read the main numbers and do not re
 - **Quiet recording.** The author's clips were quiet (speech near -35 dB of full scale, about 15 dB above
   the background). `hei-louder` is the same recordings raised to a normal level with
   [louder.py](../scripts/louder.py).
+- **Groups by number of letters, kinds of error, and terms missed by every model** were added to test the
+  explanations in section 5.
 - **Four sentences were recorded again.** In 029, 047, 079 and 097 all three models had agreed on words
   that differ from the script, so the author recorded these four again before the run shown here. This was
   decided after seeing transcripts, because of ordinary Vietnamese words and not because of missed terms.
@@ -283,21 +299,64 @@ These were not planned, so they only help to read the main numbers and do not re
 
 ## 5. Failures and answer
 
-*To be written by the author after section 4 is filled.* It should cover:
+*Draft of 2026-12-30, written with an AI assistant (Claude) from the tables above. The possible causes come
+from the author. All of it describes one speaker.*
 
-- which groups of terms fail in every model, and which fail in only one;
-- the kinds of error: another English word, Vietnamese syllables, a split or joined word, nothing at all;
-- what the correction did not fix, and why: not in the glossary, too short, or stopped by the guard;
-- every clip the correction made worse;
-- the answer to the question for each model, using the rules in section 1.
+### Answer
+
+- **Which terms go wrong?** Most of them. The best models found about 40% of the terms, PhoWhisper 12%.
+  Every model missed 57 of the 121, including everyday ones such as `commit`, `bug`, `push`, `null` and
+  `pull request`.
+- **Does the glossary correction help?** For Qwen3-ASR, yes under the rule in section 1: +5.0 points, with an
+  interval just above zero, so the evidence is weak. For Whisper and PhoWhisper it is not shown.
+- **Is it harmless?** No. No correct term was broken, but in two models it turned `cơm mít` (rice,
+  jackfruit) into `commit`, and it changed 6 of 1,978 ordinary sentences.
+
+### Why terms go wrong
+
+The author suggested three causes.
+
+| Possible cause | What the data says |
+|---|---|
+| The term sounds like Vietnamese | **Partly supported.** Only possible Vietnamese syllables were written for 65 of PhoWhisper's 106 misses, 34 of Qwen's 73 and 17 of Whisper's 74. Whisper more often wrote another English-looking word |
+| The term is short | **Not supported.** Terms of up to 4 letters were found more often than terms of 8 or more, in all three models. Long terms include file names and terms of several words, so length itself may not be the reason |
+| The speaker's pronunciation | **Cannot be tested with one speaker.** It needs more people reading the same sentences |
+
+Some errors are easy to notice, such as `dark mode` written as `đốt mẫu`. Others look like a valid request:
+`modal` became `module`, `Rebase` became `replay`, and PhoWhisper wrote `navigation` for `pagination`. These
+may be worse for a coding agent, because nothing looks wrong. This report does not measure that.
+
+Whisper also failed in two ways that are not about terms. It repeated one word without end in sentence 022,
+and in sentence 055 it wrote an invitation to subscribe to a YouTube channel instead of what was said.
+
+### Why the correction fixes so little
+
+It fixed 6 of Qwen's 73 misses. Of the 67 that were left:
+
+- 25 are terms that are not in the glossary;
+- 26 are in the glossary, but the model wrote only possible Vietnamese syllables. The sound rule leaves
+  those alone on purpose, to protect normal Vietnamese;
+- 16 are in the glossary, but the text was not close enough to any term.
+
+The `cơm mít` error comes from a form listed in the glossary. Sentence 084 was written as a trap for it.
+Words separated by a comma are never joined, and Whisper kept the comma, so its text was safe. The other two
+models left the comma out.
+
+### What this suggests
+
+- **Show corrections as suggestions that the user can undo. Do not apply them silently.** They help a little
+  and are sometimes wrong. `correct()` already returns every change for this purpose.
+- A correction that sees only the text cannot tell `cơm mít` from `commit`. The next thing to try is using
+  the rest of the sentence, or giving the glossary to the recogniser itself. Neither was tested here.
+- Any change to the glossary or the rules needs new recordings for its test.
 
 ## 6. Limits
 
 - **One speaker first.** The results will describe one voice, one microphone and one room. The intervals
   will cover the choice of sentences, not other people.
 - **Read speech.** Real dictation has pauses and restarts, so it is probably harder.
-- **Small test.** With 19 sentences without terms, seeing no harm would still allow a true rate of up to
-  about 15% (95% confidence).
+- **Small test.** Only 19 sentences have no English term. Even where a model shows no harm on them, the true
+  rate could be up to about 15% (95% confidence).
 - **The glossary fits this vocabulary.** Terms inside and outside the glossary are shown separately.
 - **Recall ignores position.** A term counts if it appears anywhere in the output. "Written instead"
   comes from an approximate alignment.
