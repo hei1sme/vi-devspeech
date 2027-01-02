@@ -24,6 +24,11 @@ The research question:
 | Whisper large-v3-turbo | 38.8% | 40.5% | 70.8% (20.4% without one endless repetition) |
 | PhoWhisper-medium | 12.4% | 14.9% | 28.4% |
 
+Four sentences (029, 047, 079, 097) were recorded again after the author saw the model output, and the
+table shows the run after that. The reason was ordinary Vietnamese words, not missed terms. Whisper and
+Qwen each found one English term fewer than in the first run, and PhoWhisper found the same number; see
+the [technical report](docs/technical-report.md).
+
 - Every model missed 57 of the 121 terms, including `commit`, `bug` and `pull request`.
 - Correction helped Qwen, with weak evidence. For the other two, a benefit is not shown.
 - Correction is not harmless: in two models `cơm mít` (rice, jackfruit) became `commit`. Show it as a
