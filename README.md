@@ -2,6 +2,10 @@
 
 # vi-devspeech
 
+[![Tests](https://github.com/hei1sme/vi-devspeech/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hei1sme/vi-devspeech/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-214CE8)
+[![Code license: MIT](https://img.shields.io/badge/code-MIT-214CE8)](LICENSE)
+
 Developers in Vietnam often dictate to coding agents in Vietnamese mixed with English:
 
 > *"Gộp 3 **commit** cuối rồi tạo **pull request**, nhớ chạy lại **unit test**."*
